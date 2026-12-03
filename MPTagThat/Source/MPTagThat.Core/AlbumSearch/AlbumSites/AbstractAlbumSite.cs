@@ -20,8 +20,6 @@
 
 using System.Collections.Generic;
 using System.Threading;
-using System.Timers;
-using Timer = System.Timers.Timer;
 
 #endregion
 
@@ -32,6 +30,8 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
     #region Variables
 
     public const string NotFound = "Not found";
+
+    private CancellationTokenSource _cancellationTokenSource;
 
     #endregion
 
@@ -51,7 +51,9 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
 
     // Complete
     protected bool Complete;
-    private Timer _searchTimer;
+
+    // Token that is cancelled when the site search times out
+    protected CancellationToken SearchCancellationToken { get; private set; }
 
     // Album Information
     public List<Album> AlbumInfo => Albums;
@@ -81,35 +83,26 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
 
     #region Methods
 
-    private void TimerElapsed(object sender, ElapsedEventArgs e)
-    {
-      _searchTimer.Stop();
-      _searchTimer.Close();
-      _searchTimer.Dispose();
-
-      Albums.Clear();
-      Complete = true;
-      Thread.CurrentThread.Abort();
-    }
-
     protected abstract void GetAlbumInfoWithTimer();
 
     public void GetAlbumInfo()
     {
-      try
+      using (_cancellationTokenSource = new CancellationTokenSource(TimeLimit))
       {
-        _searchTimer = new Timer { Enabled = false, Interval = TimeLimit };
-        _searchTimer.Elapsed += TimerElapsed;
-        _searchTimer.Start();
-
-        GetAlbumInfoWithTimer();
-      }
-      finally
-      {
-        if (_searchTimer != null)
+        SearchCancellationToken = _cancellationTokenSource.Token;
+        SearchCancellationToken.Register(() =>
         {
-          _searchTimer.Stop();
-          _searchTimer.Close();
+          Albums.Clear();
+          Complete = true;
+        });
+
+        try
+        {
+          GetAlbumInfoWithTimer();
+        }
+        finally
+        {
+          SearchCancellationToken = CancellationToken.None;
         }
       }
     }

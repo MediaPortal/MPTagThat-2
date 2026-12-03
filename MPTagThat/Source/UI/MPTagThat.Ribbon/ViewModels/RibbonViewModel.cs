@@ -323,9 +323,8 @@ namespace MPTagThat.Ribbon.ViewModels
       set
       {
         SetProperty(ref _selectedTheme, value);
-        // TODO: Activate once the fix from Syncfusion arrives
-        SfSkinManager.SetVisualStyle(Application.Current.MainWindow,
-          (VisualStyles)Enum.Parse(typeof(VisualStyles), value));
+        SfSkinManager.ApplyThemeAsDefaultStyle = true;
+        SfSkinManager.SetTheme(Application.Current.MainWindow, new Theme(value));
 
         // Set the preferred Row Colors for the Grid
         switch (_selectedTheme)
@@ -1456,7 +1455,10 @@ namespace MPTagThat.Ribbon.ViewModels
       RowColor = _options.MainSettings.RowColor;
       AlternateRowColor = _options.MainSettings.AlternateRowColor;
 
-      KeyMap.AddRange(_options.KeyMap.KeyMap);
+      if (_options.KeyMap?.KeyMap != null)
+      {
+        KeyMap.AddRange(_options.KeyMap.KeyMap);
+      }
 
       // Tags
       CopyArtist = _options.MainSettings.CopyArtist;

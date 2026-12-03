@@ -44,6 +44,7 @@ namespace MPTagThat.Core.Lyrics
     private readonly string[] _replaceArray;
 
     private readonly List<Thread> _threadList = new List<Thread>();
+    private readonly List<LyricSearch> _searchList = new List<LyricSearch>();
 
     private int _nrOfLyricsFound;
     private int _nrOfLyricsNotFound;
@@ -92,27 +93,7 @@ namespace MPTagThat.Core.Lyrics
 
     public void Dispose()
     {
-      // clean-up operations may be placed here
-      foreach (var thread in _threadList)
-      {
-        thread.Abort();
-      }
-
-      StopSearches = true;
-
-      var stillThreadsAlive = _threadList.Count > 0;
-      while (stillThreadsAlive)
-      {
-        stillThreadsAlive = false;
-        foreach (var thread in _threadList)
-        {
-          if (thread.IsAlive)
-          {
-            stillThreadsAlive = true;
-          }
-        }
-      }
-
+      StopAllSearches();
       FinishThread("", "", "The search has ended.", "");
     }
 
@@ -120,37 +101,31 @@ namespace MPTagThat.Core.Lyrics
 
     public void Run()
     {
-      // check if thread is cancelled
-      while (true)
+      _eventStopLyricController.WaitOne();
+      StopAllSearches();
+      _eventStoppedLyricController.Set();
+    }
+
+    private void StopAllSearches()
+    {
+      StopSearches = true;
+
+      lock (_searchList)
       {
-        Thread.Sleep(100);
-
-        // check if thread is cancelled
-        if (_eventStopLyricController.WaitOne())
+        foreach (var search in _searchList)
         {
-          // clean-up operations may be placed here
-          foreach (var thread in _threadList)
+          search.Stop();
+        }
+      }
+
+      lock (_threadList)
+      {
+        foreach (var thread in _threadList)
+        {
+          if (thread.IsAlive)
           {
-            thread.Abort();
+            thread.Join(2000);
           }
-
-          StopSearches = true;
-
-          var stillThreadsAlive = _threadList.Count > 0;
-          while (stillThreadsAlive)
-          {
-            stillThreadsAlive = false;
-            foreach (var thread in _threadList)
-            {
-              if (thread.IsAlive)
-              {
-                stillThreadsAlive = true;
-              }
-            }
-          }
-
-          _eventStoppedLyricController.Set();
-          break;
         }
       }
     }
@@ -168,17 +143,22 @@ namespace MPTagThat.Core.Lyrics
         ++NrOfCurrentSearches;
 
         // create worker thread instance
-        ThreadStart threadInstance = delegate
-            {
-              var lyricSearch = new LyricSearch(this, artist, title, strippedArtistName, row, _allowAllToComplete);
-              lyricSearch.Run();
-            };
+        var lyricSearch = new LyricSearch(this, artist, title, strippedArtistName, row, _allowAllToComplete);
+        lock (_searchList)
+        {
+          _searchList.Add(lyricSearch);
+        }
+
+        ThreadStart threadInstance = () => lyricSearch.Run();
 
         var lyricSearchThread = new Thread(threadInstance);
         lyricSearchThread.Name = "BasicSearch for " + artist + " - " + title; // looks nice in Output window
         lyricSearchThread.IsBackground = true;
         lyricSearchThread.Start();
-        _threadList.Add(lyricSearchThread);
+        lock (_threadList)
+        {
+          _threadList.Add(lyricSearchThread);
+        }
       }
     }
 

@@ -1034,9 +1034,6 @@
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Sukurti trukstamą katalogo miniatiūrą (folder.jpg) išsaugojant</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>ID3 V žymoms naudoti 2.4 versiją</value>
   </data>

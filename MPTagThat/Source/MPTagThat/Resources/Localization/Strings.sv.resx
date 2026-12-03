@@ -1054,9 +1054,6 @@ Notera: Många program har en egen gradering och kan komma att ändra på ID3-st
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Skapa saknad mappbild (folder.jpg) vid sparning</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Använd Version 2.4 för ID3 V2-taggar</value>
   </data>

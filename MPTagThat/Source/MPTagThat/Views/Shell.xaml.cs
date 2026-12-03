@@ -27,7 +27,6 @@ using Prism.Ioc;
 using Syncfusion.Windows.Shared;
 using Syncfusion.Windows.Tools.Controls;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Windows;
 
 namespace MPTagThat.Views
@@ -56,8 +55,7 @@ namespace MPTagThat.Views
 
       if (File.Exists(stateFile))
       {
-        BinaryFormatter formatter = new BinaryFormatter();
-        MainDockingManager.LoadDockState(formatter, StorageFormat.Xml, stateFile);
+        MainDockingManager.LoadDockState(stateFile);
       }
     }
 
@@ -79,12 +77,10 @@ namespace MPTagThat.Views
 
       ContainerLocator.Current.Resolve<ILogger>()?.GetLogger.Info("Saving Docking State");
       var stateFile = _options.ConfigDir + "\\DockingLayout.xml";
-      BinaryFormatter formatter = new BinaryFormatter();
-
       // Only Save the state of the DockingManager, when the Tabs Tag is active
       if (_options.IsTagsTabActive)
       {
-        MainDockingManager.SaveDockState(formatter, StorageFormat.Xml, stateFile);
+        MainDockingManager.SaveDockState(stateFile);
       }
 
       ContainerLocator.Current.Resolve<IMediaChangeMonitor>()?.StopListening();

@@ -19,9 +19,6 @@
 #region
 
 using System;
-using System.IO;
-using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 // ReSharper disable StringIndexOfIsCultureSpecific.1
@@ -66,7 +63,6 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     // step 1 output
     private string _lyricsIndex;
-    private bool _firstStepComplete;
 
 
     public LyricsNet(string artist, string title, WaitHandle mEventStopSiteSearches, int timeLimit) : base(artist, title, mEventStopSiteSearches, timeLimit)
@@ -82,44 +78,42 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
       // 1st step - find lyrics page
       var firstUrlString = BaseUrl + SearchPathQuery + artist;
 
-      var findLyricsPageWebClient = new LyricsWebClient();
-      findLyricsPageWebClient.OpenReadCompleted += FirstCallbackMethod;
-      findLyricsPageWebClient.OpenReadAsync(new Uri(firstUrlString));
-
-      while (_firstStepComplete == false)
+      try
       {
-        if (MEventStopSiteSearches.WaitOne(1, true))
+        using (var client = new LyricsWebClient())
         {
-          _firstStepComplete = true;
+          ProcessFirstResponse(client.DownloadString(new Uri(firstUrlString), SearchCancellationToken));
         }
-        else
-        {
-          Thread.Sleep(100);
-        }
+      }
+      catch
+      {
+        _lyricsIndex = null;
       }
 
       if (_lyricsIndex == null)
       {
         LyricText = NotFound;
+        Complete = true;
         return;
       }
+
       // 2nd step - find lyrics
       var secondUrlString = BaseUrl + _lyricsIndex;
 
-      var findLyricsWebClient = new LyricsWebClient(firstUrlString);
-      findLyricsWebClient.OpenReadCompleted += SecondCallbackMethod;
-      findLyricsWebClient.OpenReadAsync(new Uri(secondUrlString));
-
-      while (Complete == false)
+      try
       {
-        if (MEventStopSiteSearches.WaitOne(1, true))
+        using (var client = new LyricsWebClient(firstUrlString))
         {
-          Complete = true;
+          ProcessSecondResponse(client.DownloadString(new Uri(secondUrlString), SearchCancellationToken));
         }
-        else
-        {
-          Thread.Sleep(100);
-        }
+      }
+      catch
+      {
+        LyricText = NotFound;
+      }
+      finally
+      {
+        Complete = true;
       }
     }
 
@@ -158,76 +152,29 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     #region private methods
 
     // Finds lyrics page
-    private void FirstCallbackMethod(object sender, OpenReadCompletedEventArgs e)
+    private void ProcessFirstResponse(string line)
     {
-      Stream reply = null;
-      StreamReader reader = null;
-
-      try
-      {
-        reply = e.Result;
-        reader = new StreamReader(reply, Encoding.UTF8);
-
-        var line = reader.ReadToEnd();
-        var findLyricsPagePattern = FindLyricsPagePatternPrefix + Title + FindLyricsPagePatternSuffix;
-        var match = Regex.Match(line, findLyricsPagePattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (match.Success)
-        {
-          _lyricsIndex = match.Groups[1].Value;
-        }
-        else
-        {
-          _lyricsIndex = null;
-        }
-      }
-      catch
-      {
-        _lyricsIndex = null;
-      }
-      finally
-      {
-        reader?.Close();
-        reply?.Close();
-        _firstStepComplete = true;
-      }
+      var findLyricsPagePattern = FindLyricsPagePatternPrefix + Title + FindLyricsPagePatternSuffix;
+      var match = Regex.Match(line, findLyricsPagePattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+      _lyricsIndex = match.Success ? match.Groups[1].Value : null;
     }
 
     // Find lyrics
-    private void SecondCallbackMethod(object sender, OpenReadCompletedEventArgs e)
+    private void ProcessSecondResponse(string line)
     {
-      Stream reply = null;
-      StreamReader reader = null;
-
-      try
+      var match = Regex.Match(line, LyricsSearchPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+      if (match.Success)
       {
-        reply = e.Result;
-        reader = new StreamReader(reply, Encoding.UTF8);
-
-        var line = reader.ReadToEnd();
-        var match = Regex.Match(line, LyricsSearchPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (match.Success)
-        {
-          LyricText = match.Groups[1].Value;
-        }
-
-        if (LyricText.Length > 0)
-        {
-          CleanLyrics();
-        }
-        else
-        {
-          LyricText = NotFound;
-        }
+        LyricText = match.Groups[1].Value;
       }
-      catch
+
+      if (LyricText.Length > 0)
+      {
+        CleanLyrics();
+      }
+      else
       {
         LyricText = NotFound;
-      }
-      finally
-      {
-        reader?.Close();
-        reply?.Close();
-        Complete = true;
       }
     }
 

@@ -1050,9 +1050,6 @@ Niveau maximum de la piste</value>
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Créer la vignette de dossier (folder.jpg) manquante lors de l\'enregistrement</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Utiliser la version 2.4 pour les Tags ID3 V2</value>
   </data>

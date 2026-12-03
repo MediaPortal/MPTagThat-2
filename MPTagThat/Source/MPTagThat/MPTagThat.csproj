@@ -1,368 +1,111 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{A9C5C373-1662-4E1E-BF04-B1007D815D42}</ProjectGuid>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>MPTagThat</RootNamespace>
-    <AssemblyName>MPTagThat</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
-    <WarningLevel>4</WarningLevel>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <TargetFrameworkProfile />
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <DebugType>full</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisRuleSet>MinimumRecommendedRules.ruleset</CodeAnalysisRuleSet>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
+    <StartupObject>MPTagThat.Program</StartupObject>
+    <ProjectGuid>{A9C5C373-1662-4E1E-BF04-B1007D815D42}</ProjectGuid>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>MPTagThat.ico</ApplicationIcon>
   </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="System" />
-    <Reference Include="System.Configuration" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xaml">
-      <RequiredTargetFramework>4.0</RequiredTargetFramework>
-    </Reference>
-    <Reference Include="WindowsBase" />
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
+    <ProjectReference Include="..\MPTagThat.Core\MPTagThat.Core.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Converter\MPTagThat.Converter.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Dialogs\MPTagThat.Dialogs.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.MiscFiles\MPTagThat.MiscFiles.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Ribbon\MPTagThat.Ribbon.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Rip\MPTagThat.Rip.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.SongGrid\MPTagThat.SongGrid.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.TagChecker\MPTagThat.TagChecker.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.TagEdit\MPTagThat.TagEdit.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Treeview\MPTagThat.Treeview.csproj" />
   </ItemGroup>
+
   <ItemGroup>
-    <ApplicationDefinition Include="App.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </ApplicationDefinition>
-    <Compile Include="App.xaml.cs">
-      <DependentUpon>App.xaml</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="DockingManagerRegionAdapter.cs" />
-    <Compile Include="Resources\Localization\Strings.de.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Strings.de.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Resources\Localization\Strings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Strings.resx</DependentUpon>
-    </Compile>
-    <Compile Include="InputBindingsBehavior.cs" />
-    <Compile Include="ViewModels\SplashScreenViewModel.cs" />
-    <Compile Include="Views\Shell.xaml.cs">
-      <DependentUpon>Shell.xaml</DependentUpon>
-    </Compile>
-    <Compile Include="ViewModels\ShellViewModel.cs" />
-    <Compile Include="Views\SplashScreen.xaml.cs">
-      <DependentUpon>SplashScreen.xaml</DependentUpon>
-    </Compile>
+    <PackageReference Include="ManagedBass" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageReference Include="MPTagThat_License_Manager" Version="1.0.11" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Prism.Unity" Version="9.0.537" />
+    <PackageReference Include="Syncfusion.Licensing" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.FluentDark.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.FluentLight.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.MaterialDark.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.MaterialLight.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.MaterialLightBlue.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Office2019Black.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Office2019Colorful.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Office2019DarkGray.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Office2019HighContrast.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Office2019White.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Windows11Dark.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Themes.Windows11Light.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Tools.WPF" Version="35.2.15" />
+    <PackageReference Include="WPFLocalizeExtension" Version="3.10.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Properties\AssemblyInfo.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\Settings.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-    </Compile>
-    <EmbeddedResource Include="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Resources\Localization\Strings.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Resources\Localization\Strings.de.resx">
-      <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>Strings.de.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <None Include="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
-    </None>
-    <AppDesigner Include="Properties\" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <Page Include="Views\Shell.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Views\SplashScreen.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\MPTagThat.Core\MPTagThat.Core.csproj">
-      <Project>{d66c1d7a-a9d8-4f02-9fa4-891a673d2c68}</Project>
-      <Name>MPTagThat.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.Converter\MPTagThat.Converter.csproj">
-      <Project>{19e4d13b-3741-469d-9635-ae1176ee6a0e}</Project>
-      <Name>MPTagThat.Converter</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.Dialogs\MPTagThat.Dialogs.csproj">
-      <Project>{a4d5a1cc-39cf-4ebb-8c2a-494b34eb0989}</Project>
-      <Name>MPTagThat.Dialogs</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.MiscFiles\MPTagThat.MiscFiles.csproj">
-      <Project>{c01e53e4-98ab-4313-8ebc-6dd7f6be20bb}</Project>
-      <Name>MPTagThat.MiscFiles</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.Ribbon\MPTagThat.Ribbon.csproj">
-      <Project>{25cddf0b-6b18-4a1d-834b-987a4bb26f05}</Project>
-      <Name>MPTagThat.Ribbon</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.Rip\MPTagThat.Rip.csproj">
-      <Project>{509cd006-36c1-4e36-af17-cff7dffc99b9}</Project>
-      <Name>MPTagThat.Rip</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.SongGrid\MPTagThat.SongGrid.csproj">
-      <Project>{2d3154af-53c8-40fa-991a-6ab019078915}</Project>
-      <Name>MPTagThat.SongGrid</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.TagChecker\MPTagThat.TagChecker.csproj">
-      <Project>{f43a8943-94e6-44d5-aacf-c8df46c3d168}</Project>
-      <Name>MPTagThat.TagChecker</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.TagEdit\MPTagThat.TagEdit.csproj">
-      <Project>{43451793-3565-4c80-91a4-c75dae1b98cd}</Project>
-      <Name>MPTagThat.TagEdit</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\UI\MPTagThat.Treeview\MPTagThat.Treeview.csproj">
-      <Project>{0696a5a6-974e-48cb-8506-c10d7fffabf4}</Project>
-      <Name>MPTagThat.Treeview</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\MPTagThat_mepo.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Apply_Changes_16x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Apply_Changes_32x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Cancel_Changes_16x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Cancel_Changes_32x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Lens_32x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Status_Changed.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Status_Critical.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Status_Ok.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\Status_Warning.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\MPTagThat_mepo_transparent.png" />
-    <Resource Include="Resources\Images\MPTagThat_Logo.png" />
+    <Resource Include="Resources\Images\*.*" />
     <Resource Include="MPTagThat.ico" />
-    <Resource Include="Resources\Images\Status_BrokenSong.png" />
-    <Resource Include="Resources\Images\Status_FixedSong.png" />
-    <Resource Include="Resources\Images\CursorNumbering.cur" />
-    <Resource Include="Resources\Images\Cancel_FolderScan.png" />
-    <Resource Include="Resources\Images\ContextMenu_Copy.png" />
-    <Resource Include="Resources\Images\ContextMenu_Cut.png" />
-    <Resource Include="Resources\Images\ContextMenu_Delete.png" />
-    <Resource Include="Resources\Images\ContextMenu_Paste.png" />
-    <Resource Include="Resources\Images\ContextMenu_SelectAll.png" />
-    <Resource Include="Resources\Images\ContextMenu_Google.png" />
-    <Resource Include="Resources\Images\Refresh.png" />
-    <Resource Include="Resources\Images\ContextMenu_ClearFilter.png" />
-    <Resource Include="Resources\Images\ContextMenu_ClearAllFilters.png" />
-    <Resource Include="Resources\Images\ContextMenu_ColumnChooser.png" />
-    <Resource Include="Resources\Images\ContextMenu_ClearAllSort.png" />
-    <Resource Include="Resources\Images\ContextMenu_ClearSort.png" />
-    <Resource Include="Resources\Images\ContextMenu_AddConversionList.png" />
-    <Resource Include="Resources\Images\Album_32x.png" />
-    <Resource Include="Resources\Images\Genre_32x.png" />
-    <Content Include="x64\bass.dll" />
-    <Content Include="x64\bassasio.dll" />
-    <Content Include="x64\basscd.dll" />
-    <Content Include="x64\bassenc.dll" />
-    <Content Include="x64\bassmix.dll" />
-    <Content Include="x64\basswasapi.dll" />
-    <Content Include="x64\bass_fx.dll" />
-    <Content Include="x64\bass_vst.dll" />
-    <Content Include="x64\Plugins\bassalac.dll" />
-    <Content Include="x64\Plugins\bassdsd.dll" />
-    <Content Include="x64\Plugins\bassflac.dll" />
-    <Content Include="x64\Plugins\basshls.dll" />
-    <Content Include="x64\Plugins\bassmidi.dll" />
-    <Content Include="x64\Plugins\bassopus.dll" />
-    <Content Include="x64\Plugins\basswebm.dll" />
-    <Content Include="x64\Plugins\basswma.dll" />
-    <Content Include="x64\Plugins\basswv.dll" />
-    <Content Include="x64\Plugins\bass_aac.dll" />
-    <Content Include="x64\Plugins\bass_ac3.dll" />
-    <Content Include="x64\Plugins\bass_ape.dll" />
-    <Content Include="x64\Plugins\bass_mpc.dll" />
-    <Content Include="x64\Plugins\bass_ofr.dll" />
-    <Content Include="x64\Plugins\bass_spx.dll" />
-    <Content Include="x64\Plugins\bass_tta.dll" />
-    <Content Include="x64\Plugins\OptimFROG.dll" />
-    <Content Include="x64\Plugins\tags.dll" />
-    <Content Include="x86\bass.dll" />
-    <Content Include="x86\bassasio.dll" />
-    <Content Include="x86\basscd.dll" />
-    <Content Include="x86\bassenc.dll" />
-    <Content Include="x86\bassmix.dll" />
-    <Content Include="x86\basswasapi.dll" />
-    <Content Include="x86\bass_fx.dll" />
-    <Content Include="x86\bass_vst.dll" />
-    <Content Include="x86\bass_wadsp.dll" />
-    <Content Include="x86\Plugins\bassalac.dll" />
-    <Content Include="x86\Plugins\bassdsd.dll" />
-    <Content Include="x86\Plugins\bassflac.dll" />
-    <Content Include="x86\Plugins\basshls.dll" />
-    <Content Include="x86\Plugins\bassmidi.dll" />
-    <Content Include="x86\Plugins\bassopus.dll" />
-    <Content Include="x86\Plugins\basswebm.dll" />
-    <Content Include="x86\Plugins\basswma.dll" />
-    <Content Include="x86\Plugins\basswv.dll" />
-    <Content Include="x86\Plugins\bass_aac.dll" />
-    <Content Include="x86\Plugins\bass_ac3.dll" />
-    <Content Include="x86\Plugins\bass_adx.dll" />
-    <Content Include="x86\Plugins\bass_aix.dll" />
-    <Content Include="x86\Plugins\bass_ape.dll" />
-    <Content Include="x86\Plugins\bass_mpc.dll" />
-    <Content Include="x86\Plugins\bass_ofr.dll" />
-    <Content Include="x86\Plugins\bass_spx.dll" />
-    <Content Include="x86\Plugins\bass_tta.dll" />
-    <Content Include="x86\Plugins\OptimFROG.dll" />
-    <Content Include="x86\Plugins\tags.dll" />
   </ItemGroup>
+
   <ItemGroup>
-    <PackageReference Include="BASS.NET">
-      <Version>2.4.14.1</Version>
-    </PackageReference>
-    <PackageReference Include="BASSCombined">
-      <Version>2.4.15</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf">
-      <Version>1.1.135</Version>
-    </PackageReference>
-    <PackageReference Include="MPTagThat_License_Manager">
-      <Version>1.0.10</Version>
-    </PackageReference>
-    <PackageReference Include="Newtonsoft.Json">
-      <Version>13.0.3</Version>
-    </PackageReference>
-    <PackageReference Include="Prism.Unity">
-      <Version>9.0.537</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Licensing">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.FluentDark.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.FluentLight.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.MaterialDark.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.MaterialLight.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.MaterialLightBlue.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Office2019Black.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Office2019Colorful.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Office2019DarkGray.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Office2019HighContrast.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Office2019White.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Windows11Dark.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Themes.Windows11Light.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Tools.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="System.Runtime.CompilerServices.Unsafe">
-      <Version>6.1.0</Version>
-    </PackageReference>
-    <PackageReference Include="System.Threading.Tasks.Extensions">
-      <Version>4.6.0</Version>
-    </PackageReference>
-    <PackageReference Include="WPFLocalizeExtension">
-      <Version>3.10.0</Version>
-    </PackageReference>
+    <Content Include="x64\**\*" />
+    <Content Include="x86\**\*" />
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
   <PropertyGroup>
-    <PostBuildEvent>$(ProjectDir)PostBuild.bat $(SolutionDir) $(ConfigurationName)</PostBuildEvent>
+    <DistributionDir Condition="'$(DistributionDir)' == '' and '$(SolutionDir)' != ''">$(SolutionDir)..\Bin\</DistributionDir>
+    <DistributionDir Condition="'$(DistributionDir)' == ''">$(MSBuildProjectDirectory)\..\..\Bin\</DistributionDir>
   </PropertyGroup>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
+
+  <Target Name="CopyToDistribution" AfterTargets="Build">
+    <ItemGroup>
+      <_DistRoot Include="$(TargetDir)MPTagThat.exe" />
+      <_DistRoot Include="$(TargetDir)MPTagThat.dll" />
+      <_DistRoot Include="$(TargetDir)MPTagThat.deps.json" />
+      <_DistRoot Include="$(TargetDir)MPTagThat.runtimeconfig.json" />
+      <_DistRoot Include="$(TargetDir)MPTagThat.dll.config" Condition="Exists('$(TargetDir)MPTagThat.dll.config')" />
+      <_DistRoot Include="$(TargetDir)MPTagThat.pdb" Condition="'$(Configuration)' == 'Debug'" />
+
+      <_DistBin Include="$(TargetDir)*.dll" Exclude="$(TargetDir)MPTagThat.dll" />
+      <_DistBin Include="$(TargetDir)*.exe" Exclude="$(TargetDir)MPTagThat.exe" />
+      <_DistBin Include="$(TargetDir)*.config" Exclude="$(TargetDir)MPTagThat.dll.config" />
+      <_DistBin Include="$(TargetDir)*.pdb" Exclude="$(TargetDir)MPTagThat.pdb" />
+
+      <_MainSatellite Include="$(TargetDir)*\MPTagThat.resources.dll" />
+      <_OtherSatellite Include="$(TargetDir)*\*.resources.dll" Exclude="$(TargetDir)*\MPTagThat.resources.dll" />
+
+      <_RuntimeWin Include="$(TargetDir)runtimes\win\**\*" />
+      <_RuntimeWinX64 Include="$(TargetDir)runtimes\win-x64\**\*" />
+      <_RuntimeWinX86 Include="$(TargetDir)runtimes\win-x86\**\*" />
+
+      <_BassNative Include="$(MSBuildProjectDirectory)\x64\**\*" />
+      <_CoreNative Include="$(MSBuildProjectDirectory)\..\MPTagThat.Core\x64\*" />
+      <_EncoderNative Include="$(MSBuildProjectDirectory)\..\UI\MPTagThat.Converter\x64\*" />
+      <_Mp3Val Include="$(MSBuildProjectDirectory)\..\UI\MPTagThat.SongGrid\mp3val.exe" />
+      <_BaseBin Include="$(MSBuildProjectDirectory)\..\MPTagThat.Base\bin\**\*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_DistRoot)" DestinationFolder="$(DistributionDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_DistBin)" DestinationFolder="$(DistributionDir)Bin" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_MainSatellite)" DestinationFolder="$(DistributionDir)Localization\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_MainSatellite)' != ''" />
+    <Copy SourceFiles="@(_OtherSatellite)" DestinationFolder="$(DistributionDir)Bin\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_OtherSatellite)' != ''" />
+    <Copy SourceFiles="@(_RuntimeWin)" DestinationFolder="$(DistributionDir)runtimes\win\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_RuntimeWin)' != ''" />
+    <Copy SourceFiles="@(_RuntimeWinX64)" DestinationFolder="$(DistributionDir)runtimes\win-x64\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_RuntimeWinX64)' != ''" />
+    <Copy SourceFiles="@(_RuntimeWinX86)" DestinationFolder="$(DistributionDir)runtimes\win-x86\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_RuntimeWinX86)' != ''" />
+    <Copy SourceFiles="@(_BassNative)" DestinationFolder="$(DistributionDir)Bin\x64\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_BassNative)' != ''" />
+    <Copy SourceFiles="@(_CoreNative)" DestinationFolder="$(DistributionDir)Bin\x64" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_EncoderNative)" DestinationFolder="$(DistributionDir)Bin\Encoder" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_Mp3Val)" DestinationFolder="$(DistributionDir)Bin" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_BaseBin)" DestinationFolder="$(DistributionDir)Bin\%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_BaseBin)' != ''" />
   </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
+
 </Project>

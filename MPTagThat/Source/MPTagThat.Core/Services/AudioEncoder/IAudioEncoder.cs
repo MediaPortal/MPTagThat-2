@@ -16,34 +16,17 @@
 // along with MPTagThat. If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-#region
-
-using Un4seen.Bass;
-
-#endregion
+using ManagedBass;
 
 namespace MPTagThat.Core.Services.AudioEncoder
 {
   public interface IAudioEncoder
   {
-    /// <summary>
-    ///   Sets the Encoder and the Outfile Name
-    /// </summary>
-    /// <param name = "encoder"></param>
-    /// <param name = "outFile"></param>
-    /// <returns>Formatted Outfile with Extension</returns>
     string SetEncoder(string encoder, string outFile);
 
-    /// <summary>
-    ///   Starts encoding using the given Parameters
-    /// </summary>
-    /// <param name = "stream"></param>
-    /// <param name = "rowIndex"></param>
-    BASSError StartEncoding(int stream, int rowIndex);
+    /// <returns><see cref="Errors.OK"/> on success, or the BASS error code on failure.</returns>
+    Errors StartEncoding(int stream, int rowIndex);
 
-    /// <summary>
-    /// Aborts the current encoding
-    /// </summary>
     void AbortEncoding();
   }
 }

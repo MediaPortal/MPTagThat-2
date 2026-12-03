@@ -975,9 +975,6 @@ Relaterte Filer (Bilder, etc.)</value>
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Lag manglende Mappe Bilde (folder.jpg) når du lagrer</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Bruk Versjon 2.4 for ID3 V2 Tagger</value>
   </data>

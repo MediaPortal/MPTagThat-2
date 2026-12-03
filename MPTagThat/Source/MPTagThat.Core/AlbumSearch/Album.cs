@@ -22,7 +22,7 @@ using MPTagThat.Core.AlbumCoverSearch;
 using MPTagThat.Core.Utils;
 using System.Collections.Generic;
 using System.IO;
-using System.Net;
+using System.Net.Http;
 using System.Windows.Media.Imaging;
 using TagLib;
 
@@ -133,15 +133,17 @@ namespace MPTagThat.Core.AlbumSearch
 
         try
         {
-          var webReq = WebRequest.Create(sUrl);
-          // For Discogs, we need a special User Agent
-          (webReq as HttpWebRequest).UserAgent = "MPTagThat/4.0 +http://www.team-mediaportal.com";
-          var webResp = webReq.GetResponse();
-          var stream = webResp.GetResponseStream();
-
-          var data = Util.ReadFullStream(stream, 32768);
-          if (data.Length > 0)
-            vector.Add(data);
+          using (var client = new HttpClient())
+          {
+            // For Discogs, we need a special User Agent
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("MPTagThat/4.0 +http://www.team-mediaportal.com");
+            using (var stream = client.GetStreamAsync(sUrl).GetAwaiter().GetResult())
+            {
+              var data = Util.ReadFullStream(stream, 32768);
+              if (data.Length > 0)
+                vector.Add(data);
+            }
+          }
         }
         catch { /* On purpose */ }
         return vector;

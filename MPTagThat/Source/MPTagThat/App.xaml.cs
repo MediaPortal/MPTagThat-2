@@ -38,7 +38,7 @@ using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Xml;
-using Un4seen.Bass;
+using ManagedBass;
 using Unity;
 
 namespace MPTagThat
@@ -72,6 +72,13 @@ namespace MPTagThat
     /// <returns></returns>
     protected override Window CreateShell()
     {
+      var themeName = Container.Resolve<ISettingsManager>()?.GetOptions.MainSettings.Theme;
+      if (!string.IsNullOrEmpty(themeName))
+      {
+        SfSkinManager.ApplyThemeAsDefaultStyle = true;
+        SfSkinManager.ApplicationTheme = new Theme(themeName);
+      }
+
       return Container.Resolve<Views.Shell>();
     }
 
@@ -161,8 +168,6 @@ namespace MPTagThat
       _splashScreen = new Splash();
       _splashScreen.Status.Content = "MPTagThat starting ...";
       _splashScreen.Show();
-
-      SfSkinManager.ApplyStylesOnApplication = false;
 
       _commandLineArgs = e.Args;
       _portable = 0;
@@ -263,10 +268,6 @@ namespace MPTagThat
       _splashScreen.Status.Content = "Finishing startup ...";
 
 
-      SfSkinManager.SetVisualStyle(Application.Current.MainWindow,
-        (VisualStyles)Enum.Parse(typeof(VisualStyles), (Container.Resolve(typeof(ISettingsManager)) as ISettingsManager)?.GetOptions
-          .MainSettings.Theme));
-
       log.Info("MPTagThat is starting...");
 
       // Move Init of Services, which we don't need immediately to a separate thread to increase startup performance
@@ -304,10 +305,9 @@ namespace MPTagThat
     {
       container.Resolve<ILogger>()?.GetLogger.Trace(">>>");
       container.Resolve<ILogger>()?.GetLogger.Info("Init BASS Audio Engine");
-      if (!Bass.BASS_Init(0, 44100, BASSInit.BASS_DEVICE_DEFAULT, IntPtr.Zero))
+      if (!Bass.Init(0, 44100, DeviceInitFlags.Default))
       {
-        int error = (int)Bass.BASS_ErrorGetCode();
-        container.Resolve<ILogger>().GetLogger.Error("Error Init Bass: {0}", Enum.GetName(typeof(BASSError), error));
+        container.Resolve<ILogger>().GetLogger.Error("Error Init Bass: {0}", Bass.LastError.ToString());
       }
 
       //container.Resolve<IMediaChangeMonitor>().StartListening();

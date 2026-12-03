@@ -57,6 +57,7 @@ namespace MPTagThat.Core.Lyrics
 
     private bool _lyricFound;
     private bool _mSearchHasEnded;
+    private bool _disposed;
     private int _mSitesSearched;
 
     #endregion
@@ -84,8 +85,19 @@ namespace MPTagThat.Core.Lyrics
       _timer.Start();
     }
 
+    public void Stop()
+    {
+      Dispose();
+    }
+
     public void Dispose()
     {
+      if (_disposed)
+      {
+        return;
+      }
+
+      _disposed = true;
       _mSearchHasEnded = true;
       _mEventStopSiteSearches.Set();
       _timer.Enabled = false;
@@ -105,8 +117,6 @@ namespace MPTagThat.Core.Lyrics
       {
         Thread.Sleep(300);
       }
-
-      Thread.CurrentThread.Abort();
     }
 
     private void RunSearchForSiteInThread(string lyricsSearchSiteName)

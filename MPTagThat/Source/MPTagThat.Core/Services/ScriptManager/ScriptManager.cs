@@ -18,7 +18,7 @@
 
 #region
 
-using CSScriptLibrary;
+using CSScriptLib;
 using MPTagThat.Core.Services.Logging;
 using MPTagThat.Core.Services.Settings;
 using MPTagThat.Core.Services.Settings.Setting;
@@ -181,7 +181,7 @@ namespace MPTagThat.Core.Services.ScriptManager
         else
         {
           log.Info($"Compiling script {scriptFile}");
-          _assembly = CSScript.LoadFile(scriptFile, finalName, true);
+          _assembly = (Assembly)CSScript.Evaluator.LoadFile(scriptFile, finalName, true);
 
           // And reload the assembly from the compiled dir, so that we may execute it
           Assembly.LoadFile(finalName);

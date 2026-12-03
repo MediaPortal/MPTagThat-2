@@ -1031,9 +1031,6 @@
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Opret manglende folder thumb (folder.jpg) ved Gem</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Brug Version 2.4 til ID3 V2 Tags</value>
   </data>

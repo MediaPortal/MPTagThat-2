@@ -20,6 +20,7 @@ using FreeImageAPI;
 using System;
 using System.Drawing;
 using System.IO;
+using System.Net.Http;
 using System.Windows.Media.Imaging;
 using TagLib;
 
@@ -170,12 +171,12 @@ namespace MPTagThat.Core.Common.Song
     {
       try
       {
-        using (System.Net.WebClient webClient = new System.Net.WebClient())
+        using (var client = new HttpClient())
         {
-          webClient.Headers.Add("user-agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.132 Safari/537.36");
-          using (Stream stream = webClient.OpenRead(url))
+          client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.132 Safari/537.36");
+          using (var stream = client.GetStreamAsync(url).GetAwaiter().GetResult())
           {
-            Data = ImageToByte((Image.FromStream(stream)));
+            Data = ImageToByte(Image.FromStream(stream));
           }
         }
 

@@ -24,7 +24,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading.Tasks;
-using Un4seen.Bass;
+using ManagedBass;
 
 #endregion
 
@@ -64,20 +64,20 @@ namespace MPTagThat.SongGrid.Commands
 
     public override Task<(bool Changed, SongData song)> Execute(SongData song)
     {
-      int stream = Bass.BASS_StreamCreateFile(song.FullFileName, 0, 0, BASSFlag.BASS_STREAM_DECODE);
+      int stream = Bass.CreateStream(song.FullFileName, 0, 0, BassFlags.Decode);
       if (stream == 0)
       {
-        log.Error("ReplayGain: Could not create stream for {0}. {1}", song.FullFileName, Bass.BASS_ErrorGetCode().ToString());
+        log.Error("ReplayGain: Could not create stream for {0}. {1}", song.FullFileName, Bass.LastError.ToString());
         return Task.FromResult((false, song));
       }
 
-      BASS_CHANNELINFO chInfo = Bass.BASS_ChannelGetInfo(stream);
-      if (chInfo == null)
+      if (!Bass.ChannelGetInfo(stream, out var chInfo))
       {
-        log.Error("ReplayGain: Could not get channel info for {0}. {1}", song.FullFileName, Bass.BASS_ErrorGetCode().ToString());
+        log.Error("ReplayGain: Could not get channel info for {0}. {1}", song.FullFileName, Bass.LastError.ToString());
+        Bass.StreamFree(stream);
         return Task.FromResult((false, song));
       }
-      var trackGain = new TrackGain(chInfo.freq, 16);
+      var trackGain = new TrackGain(chInfo.Frequency, 16);
 
       var leftSamples = new List<int>();
       var rightSamples = new List<int>();
@@ -87,7 +87,7 @@ namespace MPTagThat.SongGrid.Commands
 
       while (true)
       {
-        int length = Bass.BASS_ChannelGetData(stream, buf, bufLen * sizeof(short));
+        int length = Bass.ChannelGetData(stream, buf, bufLen * sizeof(short));
         if (length == -1) break;
 
         for (int i = 0; i < length / sizeof(short); i += 2)
@@ -97,7 +97,7 @@ namespace MPTagThat.SongGrid.Commands
         }
       }
 
-      Bass.BASS_StreamFree(stream);
+      Bass.StreamFree(stream);
 
       trackGain.AnalyzeSamples(leftSamples.ToArray(), rightSamples.ToArray());
 

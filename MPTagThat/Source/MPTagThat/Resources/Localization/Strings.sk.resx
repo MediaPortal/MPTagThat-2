@@ -329,9 +329,6 @@
   <data name="settings_Id3_Header" xml:space="preserve">
     <value>ID3</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseApe" xml:space="preserve">
     <value>Použiť APE a ID3 V1 tagy</value>
   </data>

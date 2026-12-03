@@ -1052,9 +1052,6 @@ deben tomarse del nombre de la carpeta</value>
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Crear miniaturas de carpeta ausentes (carpeta.jpg) al Guardar</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Usar Version 2.4 para Etiquetas ID3 V2</value>
   </data>

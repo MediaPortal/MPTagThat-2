@@ -287,9 +287,6 @@
   <data name="settings_Id3_Header" xml:space="preserve">
     <value>ID3</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UpdateRemoveV2" xml:space="preserve">
     <value>Remover ID3V2</value>
   </data>

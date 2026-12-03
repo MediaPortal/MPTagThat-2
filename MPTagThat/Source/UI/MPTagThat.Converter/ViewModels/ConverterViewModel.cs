@@ -42,8 +42,8 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Forms;
 using System.Windows.Input;
-using Un4seen.Bass;
-using Un4seen.Bass.AddOn.Wma;
+using ManagedBass;
+using ManagedBass.Wma;
 using WPFLocalizeExtension.Engine;
 using Action = MPTagThat.Core.Common.Action;
 using MessageBox = System.Windows.MessageBox;
@@ -886,7 +886,7 @@ namespace MPTagThat.Converter.ViewModels
         Parallel.For(0, _songs.Count, po, index =>
         {
           po.CancellationToken.ThrowIfCancellationRequested();
-          var song = _songs[index];
+          var song = _songs[(int)index];
           var inputFile = song.Song.FullFileName;
           var outFile = Util.ReplaceParametersWithTrackValues(_options.MainSettings.ConvertFileNameFormat, song.Song);
           outFile = Path.Combine(ConvertRootFolder, outFile);
@@ -919,35 +919,35 @@ namespace MPTagThat.Converter.ViewModels
             return;
           }
 
-          int stream = Bass.BASS_StreamCreateFile(inputFile, 0, 0, BASSFlag.BASS_STREAM_DECODE);
+          int stream = Bass.CreateStream(inputFile, 0, 0, BassFlags.Decode);
           if (stream == 0)
           {
             song.Status = LocalizeDictionary.Instance.GetLocalizedObject("MPTagThat", "Strings",
                             "convert_OpenFileError", LocalizeDictionary.Instance.Culture).ToString()
-                          + ": " + Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode());
+                          + ": " + Bass.LastError;
 
             log.Error("Error creating stream for file {0}. Error: {1}", inputFile,
-              Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode()));
+              Bass.LastError.ToString());
             return;
           }
 
           log.Info($"Convert file {inputFile} -> {outFile}");
 
-          if (audioEncoder.StartEncoding(stream, index) != BASSError.BASS_OK)
+          if (audioEncoder.StartEncoding(stream, (int)index) != ManagedBass.Errors.OK)
           {
             song.Status = LocalizeDictionary.Instance.GetLocalizedObject("MPTagThat", "Strings",
                             "convert_ErrorEncoding", LocalizeDictionary.Instance.Culture).ToString()
-                          + ": " + Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode());
+                          + ": " + Bass.LastError;
 
             log.Error("Error starting Encoder for File {0}. Error: {1}", inputFile,
-              Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode()));
-            Bass.BASS_StreamFree(stream);
+              Bass.LastError.ToString());
+            Bass.StreamFree(stream);
             return;
           }
 
           song.PercentComplete = 100;
 
-          Bass.BASS_StreamFree(stream);
+          Bass.StreamFree(stream);
 
           try
           {
@@ -1088,21 +1088,21 @@ namespace MPTagThat.Converter.ViewModels
       var vbrcbr = WmaCBRVBR[WmaCBRVBRSelectedIndex].Value;
       var sampleFormat = WmaSampleFormat[WmaSampleFormatSelectedIndex].Value.Split(',');
 
-      BASSWMAEncode encodeFlags = BASSWMAEncode.BASS_WMA_ENCODE_DEFAULT;
+      WMAEncodeFlags encodeFlags = WMAEncodeFlags.Default;
 
       string encoder = WmaEncoder[WmaEncoderSelectedIndex].Value;
       if (encoder == "wmapro" || encoder == "wmalossless")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_PRO;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Professional;
       else
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_STANDARD;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Standard;
 
       if (vbrcbr == "Cbr")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_RATES_CBR;
+        encodeFlags = encodeFlags | WMAEncodeFlags.RatesCBR;
       else
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_RATES_VBR;
+        encodeFlags = encodeFlags | WMAEncodeFlags.RatesVBR;
 
       if (sampleFormat[0] == "24")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_24BIT;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Encode24Bit;
 
       WmaBitRate.Clear();
       if (encoder == "wmalossless")
@@ -1112,8 +1112,8 @@ namespace MPTagThat.Converter.ViewModels
       }
       else
       {
-        int[] bitRates = BassWma.BASS_WMA_EncodeGetRates(Convert.ToInt32(sampleFormat[2]),
-                                                         Convert.ToInt32(sampleFormat[1]), encodeFlags);
+        int[] bitRates = BassWma.EncodeGetRates(Convert.ToInt32(sampleFormat[2]),
+                                                Convert.ToInt32(sampleFormat[1]), encodeFlags) ?? Array.Empty<int>();
         foreach (var bitrate in bitRates)
         {
           WmaBitRate.Add(bitrate);

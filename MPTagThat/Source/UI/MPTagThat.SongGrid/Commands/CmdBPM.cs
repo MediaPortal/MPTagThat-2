@@ -21,8 +21,8 @@
 using MPTagThat.Core.Common.Song;
 using System;
 using System.Threading.Tasks;
-using Un4seen.Bass;
-using Un4seen.Bass.AddOn.Fx;
+using ManagedBass;
+using ManagedBass.Fx;
 
 #endregion
 
@@ -32,12 +32,6 @@ namespace MPTagThat.SongGrid.Commands
   [SupportedCommandType("Bpm")]
   public class CmdBpm : Command
   {
-    #region Variables
-
-    private BPMPROGRESSPROC _bpmProc;
-
-    #endregion
-
     #region ctor
 
     public CmdBpm(object[] parameters)
@@ -51,26 +45,20 @@ namespace MPTagThat.SongGrid.Commands
 
     public override Task<(bool Changed, SongData song)> Execute(SongData song)
     {
-      int stream = Bass.BASS_StreamCreateFile(song.FullFileName, 0, 0, BASSFlag.BASS_STREAM_DECODE);
+      int stream = Bass.CreateStream(song.FullFileName, 0, 0, BassFlags.Decode);
       if (stream == 0)
       {
-        log.Error("BPM: Could not create stream for {0}. {1}", song.FullFileName, Bass.BASS_ErrorGetCode().ToString());
+        log.Error("BPM: Could not create stream for {0}. {1}", song.FullFileName, Bass.LastError.ToString());
         return Task.FromResult((false, song));
       }
 
-      _bpmProc = BpmProgressProc;
-
-      double len = Bass.BASS_ChannelBytes2Seconds(stream, Bass.BASS_ChannelGetLength(stream));
-      float bpm = BassFx.BASS_FX_BPM_DecodeGet(stream, 0.0, len, 0, BASSFXBpm.BASS_FX_BPM_BKGRND | BASSFXBpm.BASS_FX_FREESOURCE | BASSFXBpm.BASS_FX_BPM_MULT2,
-        _bpmProc, IntPtr.Zero);
+      double len = Bass.ChannelBytes2Seconds(stream, Bass.ChannelGetLength(stream, PositionFlags.Bytes));
+      var bpm = BassFx.BPMDecodeGet(stream, 0.0, len, 0,
+        BassFlags.FxBpmBackground | BassFlags.FxFreeSource | BassFlags.FXBpmMult2, null, IntPtr.Zero);
 
       song.BPM = Convert.ToInt32(bpm);
-      BassFx.BASS_FX_BPM_Free(stream);
+      BassFx.BPMFree(stream);
       return Task.FromResult((true, song));
-    }
-
-    private void BpmProgressProc(int channel, float percent, IntPtr userData)
-    {
     }
 
     #endregion

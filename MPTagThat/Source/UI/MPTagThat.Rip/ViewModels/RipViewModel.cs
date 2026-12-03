@@ -45,9 +45,10 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Forms;
 using System.Windows.Input;
-using Un4seen.Bass;
-using Un4seen.Bass.AddOn.Cd;
-using Un4seen.Bass.AddOn.Wma;
+using ManagedBass;
+using ManagedBass.Cd;
+using ManagedBass.Wma;
+using CDInfo = MPTagThat.Core.GnuDB.CDInfo;
 using WPFLocalizeExtension.Engine;
 using Action = MPTagThat.Core.Common.Action;
 using MessageBox = System.Windows.MessageBox;
@@ -917,13 +918,13 @@ namespace MPTagThat.Rip.ViewModels
     {
       _ripActive = false;
       _ripCancel = true;
-      _threadRip.Abort();
+      // The ripping thread observes _ripCancel and stops after the current track.
       IsBusy = false;
       // Unlock the Drive and open the door, if selected
-      BassCd.BASS_CD_Door(_driveID, BASSCDDoor.BASS_CD_DOOR_UNLOCK);
+      BassCd.Door(_driveID, CDDoorAction.Unlock);
       if (_options.MainSettings.RipEjectCD)
       {
-        BassCd.BASS_CD_Door(_driveID, BASSCDDoor.BASS_CD_DOOR_OPEN);
+        BassCd.Door(_driveID, CDDoorAction.Open);
       }
     }
 
@@ -1044,7 +1045,7 @@ namespace MPTagThat.Rip.ViewModels
       }
 
       // Lock the Door
-      BassCd.BASS_CD_Door(_driveID, BASSCDDoor.BASS_CD_DOOR_LOCK);
+      BassCd.Door(_driveID, CDDoorAction.Lock);
 
       var currentRow = 0;
       foreach (var song in Songs)
@@ -1061,11 +1062,11 @@ namespace MPTagThat.Rip.ViewModels
           continue;
         }
 
-        int stream = BassCd.BASS_CD_StreamCreate(_driveID, currentRow, BASSFlag.BASS_STREAM_DECODE);
+        int stream = BassCd.CreateStream(_driveID, currentRow, BassFlags.Decode);
         if (stream == 0)
         {
           log.Error("Error creating stream for Audio Track {0}. Error: {1}", currentRow.ToString(),
-                    Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode()));
+                    Bass.LastError.ToString());
           continue;
         }
 
@@ -1085,13 +1086,13 @@ namespace MPTagThat.Rip.ViewModels
         var audioEncoder = new AudioEncoder();
         outFile = audioEncoder.SetEncoder(_encoder, outFile);
 
-        if (audioEncoder.StartEncoding(stream, currentRow) != BASSError.BASS_OK)
+        if (audioEncoder.StartEncoding(stream, currentRow) != ManagedBass.Errors.OK)
         {
           log.Error("Error starting Encoder for Audio Track {0}. Error: {1}", currentRow.ToString(),
-                    Enum.GetName(typeof(BASSError), Bass.BASS_ErrorGetCode()));
+                    Bass.LastError.ToString());
         }
 
-        Bass.BASS_StreamFree(stream);
+        Bass.StreamFree(stream);
         log.Info($"Finished Ripping Audio CD Track{currentRow + 1}");
 
         try
@@ -1120,10 +1121,10 @@ namespace MPTagThat.Rip.ViewModels
       IsBusy = false;
 
       // Unlock the Drive and open the door, if selected
-      BassCd.BASS_CD_Door(_driveID, BASSCDDoor.BASS_CD_DOOR_UNLOCK);
+      BassCd.Door(_driveID, CDDoorAction.Unlock);
       if (_options.MainSettings.RipEjectCD)
       {
-        BassCd.BASS_CD_Door(_driveID, BASSCDDoor.BASS_CD_DOOR_OPEN);
+        BassCd.Door(_driveID, CDDoorAction.Open);
       }
 
       if (_options.MainSettings.RipActivateTargetFolder)
@@ -1238,7 +1239,7 @@ namespace MPTagThat.Rip.ViewModels
         }
         else
         {
-          int numTracks = BassCd.BASS_CD_GetTracks(_driveID);
+          int numTracks = BassCd.GetTracks(_driveID);
           for (int i = 0; i < numTracks; i++)
           {
             CDTrackDetail trackDetail = new CDTrackDetail();
@@ -1303,7 +1304,7 @@ namespace MPTagThat.Rip.ViewModels
       IsBusy = true;
       try
       {
-        _mbId = BassCd.BASS_CD_GetID(_driveID, BASSCDId.BASS_CDID_MUSICBRAINZ);
+        _mbId = BassCd.GetID(_driveID, CDID.MusicBrainz);
         var mbURL = $@"https://musicbrainz.org/ws/2/discid/{_mbId}?fmt=json&inc=artists+recordings+artist-credits";
         var mbResponse = Util.GetWebPage(mbURL);
 
@@ -1553,21 +1554,21 @@ namespace MPTagThat.Rip.ViewModels
       var vbrcbr = WmaCBRVBR[WmaCBRVBRSelectedIndex].Value;
       var sampleFormat = WmaSampleFormat[WmaSampleFormatSelectedIndex].Value.Split(',');
 
-      BASSWMAEncode encodeFlags = BASSWMAEncode.BASS_WMA_ENCODE_DEFAULT;
+      WMAEncodeFlags encodeFlags = WMAEncodeFlags.Default;
 
       string encoder = WmaEncoder[WmaEncoderSelectedIndex].Value;
       if (encoder == "wmapro" || encoder == "wmalossless")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_PRO;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Professional;
       else
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_STANDARD;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Standard;
 
       if (vbrcbr == "Cbr")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_RATES_CBR;
+        encodeFlags = encodeFlags | WMAEncodeFlags.RatesCBR;
       else
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_RATES_VBR;
+        encodeFlags = encodeFlags | WMAEncodeFlags.RatesVBR;
 
       if (sampleFormat[0] == "24")
-        encodeFlags = encodeFlags | BASSWMAEncode.BASS_WMA_ENCODE_24BIT;
+        encodeFlags = encodeFlags | WMAEncodeFlags.Encode24Bit;
 
       WmaBitRate.Clear();
       if (encoder == "wmalossless")
@@ -1577,8 +1578,8 @@ namespace MPTagThat.Rip.ViewModels
       }
       else
       {
-        int[] bitRates = BassWma.BASS_WMA_EncodeGetRates(Convert.ToInt32(sampleFormat[2]),
-                                                         Convert.ToInt32(sampleFormat[1]), encodeFlags);
+        int[] bitRates = BassWma.EncodeGetRates(Convert.ToInt32(sampleFormat[2]),
+                                                Convert.ToInt32(sampleFormat[1]), encodeFlags) ?? Array.Empty<int>();
         foreach (var bitrate in bitRates)
         {
           WmaBitRate.Add(bitrate);
@@ -1648,12 +1649,11 @@ namespace MPTagThat.Rip.ViewModels
 
           if (command == Action.ActionType.GNUDBQUERY)
           {
-            var cdinfos = BassCd.BASS_CD_GetInfos(true);
-            for (var i = 0; i < cdinfos.Length; i++)
+            for (var i = 0; i < 26; i++)
             {
-              if (BassCd.BASS_CD_IsReady(i))
+              if (BassCd.GetInfo(i, out var cdInfo) && BassCd.IsReady(i))
               {
-                MediaInserted(cdinfos[i].DriveLetter.ToString());
+                MediaInserted(cdInfo.DriveLetter.ToString());
               }
             }
 

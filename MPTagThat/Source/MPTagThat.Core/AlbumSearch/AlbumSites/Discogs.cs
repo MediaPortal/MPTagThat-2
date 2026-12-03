@@ -70,7 +70,7 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
       try
       {
         var task = GetAlbumQuery();
-        var result = task.Result; // Ignoring the result here, since we have added the album already in the task. 
+        var result = task.WaitAsync(SearchCancellationToken).GetAwaiter().GetResult(); // Ignoring the result here, since we have added the album already in the task. 
 
         log.Debug($"Discogs: Found {Albums.Count} albums");
       }
@@ -90,8 +90,13 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
         // Look for the Master Release only
         foreach (var result in searchresults.GetResults())
         {
+          if (SearchCancellationToken.IsCancellationRequested)
+          {
+            break;
+          }
+
           var album = await GetRelease(result.id);
-          if (album != null)
+          if (album != null && !SearchCancellationToken.IsCancellationRequested)
           {
             Albums.Add(album);
           }

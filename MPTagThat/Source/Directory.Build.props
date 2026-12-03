@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      MPTagThat is a Windows-only WPF/WinForms application.
+      The projects use GenerateAssemblyInfo=false (to keep their classic
+      Properties/AssemblyInfo.cs files), so the SDK does not emit the
+      [SupportedOSPlatform("windows...")] attribute. As a result the
+      platform-compatibility analyzer reports CA1416 for every Win32,
+      WPF and System.Drawing API. That warning is not applicable here.
+    -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

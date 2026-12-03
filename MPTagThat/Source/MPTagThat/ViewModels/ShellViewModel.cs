@@ -40,7 +40,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Runtime.Serialization.Formatters.Binary;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -530,8 +529,7 @@ namespace MPTagThat.ViewModels
           }
           if (File.Exists($"{_options.ConfigDir}\\Default_DockingLayout.xml"))
           {
-            BinaryFormatter formatter = new BinaryFormatter();
-            MainDockingManager.LoadDockState(formatter, StorageFormat.Xml, $"{_options.ConfigDir}\\Default_DockingLayout.xml");
+            MainDockingManager.LoadDockState($"{_options.ConfigDir}\\Default_DockingLayout.xml");
           }
           break;
       }

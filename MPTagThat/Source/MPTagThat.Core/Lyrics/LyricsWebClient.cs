@@ -20,6 +20,9 @@
 
 using System;
 using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading;
 
 #endregion
 
@@ -28,61 +31,50 @@ namespace MPTagThat.Core.Lyrics
   /// <summary>
   /// Some sites need to send cookies and a valid User Agent, so we use this class to enable a cookie container.
   /// </summary>
-  internal class LyricsWebClient : WebClient
+  internal class LyricsWebClient : IDisposable
   {
-    private readonly string _referer;
+    private const string UserAgent = @"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
-
-    protected override WebResponse GetWebResponse(WebRequest request)
-    {
-      var response = base.GetWebResponse(request);
-      if (response != null)
-      {
-        ResponseUri = response.ResponseUri;
-      }
-      return response;
-    }
+    private readonly HttpClient _httpClient;
 
     public LyricsWebClient()
+      : this(null)
     {
-      Timeout = -1;
-      UserAgent = @"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.88 Safari/537.36";
-      CookieContainer = new CookieContainer();
     }
 
     public LyricsWebClient(string referer)
     {
-      Timeout = -1;
-      _referer = referer;
-      CookieContainer = new CookieContainer();
-    }
-
-    public CookieContainer CookieContainer { get; set; }
-
-    public string UserAgent { get; set; }
-
-    public int Timeout { get; set; }
-
-    protected override WebRequest GetWebRequest(Uri address)
-    {
-      var request = base.GetWebRequest(address);
-
-      if (request != null && request.GetType() == typeof(HttpWebRequest))
+      var handler = new HttpClientHandler
       {
-        ((HttpWebRequest)request).CookieContainer = CookieContainer;
-        ((HttpWebRequest)request).UserAgent = UserAgent;
-        if (_referer != null)
-        {
-          ((HttpWebRequest)request).Referer = _referer;
-        }
+        CookieContainer = new CookieContainer(),
+        UseCookies = true,
+        DefaultProxyCredentials = CredentialCache.DefaultCredentials
+      };
 
-        (request).Timeout = Timeout;
-        (request).Proxy.Credentials = CredentialCache.DefaultCredentials;
+      _httpClient = new HttpClient(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+      _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+      if (!string.IsNullOrEmpty(referer))
+      {
+        _httpClient.DefaultRequestHeaders.Referrer = new Uri(referer);
       }
-
-      return request;
     }
 
     public Uri ResponseUri { get; private set; }
+
+    public string DownloadString(Uri address, CancellationToken cancellationToken = default)
+    {
+      using (var response = _httpClient.GetAsync(address, HttpCompletionOption.ResponseContentRead, cancellationToken).GetAwaiter().GetResult())
+      {
+        response.EnsureSuccessStatusCode();
+        ResponseUri = response.RequestMessage?.RequestUri ?? address;
+        var data = response.Content.ReadAsByteArrayAsync(cancellationToken).GetAwaiter().GetResult();
+        return Encoding.UTF8.GetString(data);
+      }
+    }
+
+    public void Dispose()
+    {
+      _httpClient.Dispose();
+    }
   }
 }

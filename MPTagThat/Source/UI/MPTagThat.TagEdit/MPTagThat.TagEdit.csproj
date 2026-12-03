@@ -1,116 +1,34 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <ProjectGuid>{43451793-3565-4C80-91A4-C75DAE1B98CD}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>MPTagThat.TagEdit</RootNamespace>
-    <AssemblyName>MPTagThat.TagEdit</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <TargetFrameworkProfile />
+    <UseWPF>true</UseWPF>
+    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="PresentationCore" />
-    <Reference Include="PresentationFramework" />
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Xaml" />
-    <Reference Include="System.Xml" />
-    <Reference Include="WindowsBase" />
+    <ProjectReference Include="..\..\MPTagThat.Core\MPTagThat.Core.csproj" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Models\Person.cs" />
-    <Compile Include="TagEditModule.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="ViewModels\TagEditViewModel.cs" />
-    <Compile Include="Views\TagEditView.xaml.cs">
-      <DependentUpon>TagEditView.xaml</DependentUpon>
-    </Compile>
+    <PackageReference Include="MediaPortal.FreeImageNET" Version="3.18.3" />
+    <PackageReference Include="MediaPortal.TagLib" Version="2.5.0" />
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageReference Include="Prism.Wpf" Version="9.0.537" />
+    <PackageReference Include="Syncfusion.SfAccordion.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.SfGrid.WPF" Version="35.2.15" />
+    <PackageReference Include="Syncfusion.Tools.WPF" Version="35.2.15" />
+    <PackageReference Include="WPFLocalizeExtension" Version="3.10.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <None Include="app.config" />
+    <Resource Include="Resources\Images\*.png" />
   </ItemGroup>
-  <ItemGroup>
-    <Page Include="Views\TagEditView.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\MPTagThat.Core\MPTagThat.Core.csproj">
-      <Project>{d66c1d7a-a9d8-4f02-9fa4-891a673d2c68}</Project>
-      <Name>MPTagThat.Core</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="Resources\Images\RemovePictures_32x.png" />
-    <Resource Include="Resources\Images\RemovePictures_16x.png" />
-    <Resource Include="Resources\Images\CopyToAlbumArtist_10x.png" />
-    <Resource Include="Resources\Images\GetCoverArt_16x.png" />
-    <Resource Include="Resources\Images\GetCoverArt_32x.png" />
-    <Resource Include="Resources\Images\Save_16x.png" />
-    <Resource Include="Resources\Images\File_16x.png" />
-    <Resource Include="Resources\Images\File_32x.png" />
-    <Resource Include="Resources\Images\RemoveLyrics_32x.png" />
-    <Resource Include="Resources\Images\GetLyrics_32x.png" />
-    <Resource Include="Resources\Images\Rating_Add_32x.png" />
-    <Resource Include="Resources\Images\Rating_Delete_32x.png" />
-    <Resource Include="Resources\Images\Person_Add_32x.png" />
-    <Resource Include="Resources\Images\Person_Delete_32x.png" />
-    <Resource Include="Resources\Images\Musician_Add_32x.png" />
-    <Resource Include="Resources\Images\Musician_Delete_32x.png" />
-    <Resource Include="Resources\Images\MusicBrainz_32x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="MediaPortal.FreeImageNET">
-      <Version>3.18.3</Version>
-    </PackageReference>
-    <PackageReference Include="MediaPortal.TagLib">
-      <Version>2.3.0</Version>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf">
-      <Version>1.1.135</Version>
-    </PackageReference>
-    <PackageReference Include="Prism.Wpf">
-      <Version>9.0.537</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.SfAccordion.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.SfGrid.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="Syncfusion.Tools.WPF">
-      <Version>23.2.5</Version>
-    </PackageReference>
-    <PackageReference Include="WPFLocalizeExtension">
-      <Version>3.10.0</Version>
-    </PackageReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+
 </Project>

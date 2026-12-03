@@ -1050,9 +1050,6 @@ Als er niet opgeslagen wijzigingen zijn zal het systeem eerst vragen of deze moe
   <data name="coverSearch_CreateMissingFolderThumb" xml:space="preserve">
     <value>Maak missende map miniatuur (folder.jpg) bij opslaan</value>
   </data>
-  <data name="settings_Id3_Header" xml:space="preserve">
-    <value>ID3</value>
-  </data>
   <data name="settings_Id3_UseV4" xml:space="preserve">
     <value>Gebruik Versie 2.4 voor ID3 V2 Tags</value>
   </data>

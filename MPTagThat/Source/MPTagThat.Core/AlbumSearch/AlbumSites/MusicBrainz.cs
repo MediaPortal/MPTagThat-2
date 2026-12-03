@@ -71,10 +71,11 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
       Albums.Clear();
       try
       {
-        var album = GetAlbumQuery(ArtistName, AlbumName);
-        if (album.Result != null)
+        var albumTask = GetAlbumQuery(ArtistName, AlbumName);
+        var album = albumTask.WaitAsync(SearchCancellationToken).GetAwaiter().GetResult();
+        if (album != null && !SearchCancellationToken.IsCancellationRequested)
         {
-          Albums.Add(album.Result);
+          Albums.Add(album);
         }
         log.Debug($"MusicBrainz: Found {Albums.Count} albums");
       }

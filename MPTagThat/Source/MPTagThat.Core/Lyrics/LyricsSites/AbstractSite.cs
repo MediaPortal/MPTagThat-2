@@ -18,9 +18,8 @@
 
 #region
 
+using System;
 using System.Threading;
-using System.Timers;
-using Timer = System.Timers.Timer;
 
 #endregion
 
@@ -51,7 +50,13 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     // Complete
     protected bool Complete;
-    private Timer _searchTimer;
+
+    private CancellationTokenSource _cancellationTokenSource;
+
+    /// <summary>
+    /// Cancelled when the site search times out or the search is stopped.
+    /// </summary>
+    protected CancellationToken SearchCancellationToken { get; private set; }
 
     #endregion members
 
@@ -68,18 +73,6 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
       TimeLimit = timeLimit;
     }
 
-
-    private void TimerElapsed(object sender, ElapsedEventArgs e)
-    {
-      _searchTimer.Stop();
-      _searchTimer.Close();
-      _searchTimer.Dispose();
-
-      LyricText = NotFound;
-      Complete = true;
-      Thread.CurrentThread.Abort();
-    }
-
     protected abstract void FindLyricsWithTimer();
 
 
@@ -94,22 +87,46 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     public abstract string BaseUrl { get; }
     public void FindLyrics()
     {
-      try
+      using (_cancellationTokenSource = new CancellationTokenSource(TimeLimit))
       {
-        // timer
-        _searchTimer = new Timer { Enabled = false, Interval = TimeLimit };
-        _searchTimer.Elapsed += TimerElapsed;
-        _searchTimer.Start();
+        SearchCancellationToken = _cancellationTokenSource.Token;
 
-        // Find Lyrics
-        FindLyricsWithTimer();
-      }
-      finally
-      {
-        if (_searchTimer != null)
+        void RequestCancellation()
         {
-          _searchTimer.Stop();
-          _searchTimer.Close();
+          LyricText = NotFound;
+          Complete = true;
+          try
+          {
+            _cancellationTokenSource?.Cancel();
+          }
+          catch (ObjectDisposedException)
+          {
+            // The search has already finished.
+          }
+        }
+
+        SearchCancellationToken.Register(RequestCancellation);
+
+        RegisteredWaitHandle stopRegistration = null;
+        if (MEventStopSiteSearches != null)
+        {
+          stopRegistration = ThreadPool.RegisterWaitForSingleObject(
+            MEventStopSiteSearches,
+            (state, timedOut) => RequestCancellation(),
+            null,
+            Timeout.Infinite,
+            true);
+        }
+
+        try
+        {
+          // Find Lyrics
+          FindLyricsWithTimer();
+        }
+        finally
+        {
+          stopRegistration?.Unregister(null);
+          SearchCancellationToken = CancellationToken.None;
         }
       }
     }

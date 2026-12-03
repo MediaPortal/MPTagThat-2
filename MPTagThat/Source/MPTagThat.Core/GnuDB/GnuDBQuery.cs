@@ -23,8 +23,9 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Net;
+using System.Net.Http;
 using System.Text;
-using Un4seen.Bass.AddOn.Cd;
+using ManagedBass.Cd;
 
 #endregion
 
@@ -335,18 +336,19 @@ namespace MPTagThat.Core.GnuDB
     {
       Uri url = new Uri(_serverURL + "?cmd=" + command + _idStr);
 
-      WebRequest req = WebRequest.Create(url);
-      req.Timeout = 50000;
+      var handler = new HttpClientHandler();
       try
       {
         // Use the current user in case an NTLM Proxy or similar is used.
-        req.Proxy.Credentials = CredentialCache.DefaultCredentials;
+        handler.DefaultProxyCredentials = CredentialCache.DefaultCredentials;
       }
       catch (Exception) { }
-      StreamReader urlRdr = new StreamReader(new StreamReader(req.GetResponse().GetResponseStream()).BaseStream,
-                                             Encoding.GetEncoding(0));
 
-      return urlRdr;
+      using (var client = new HttpClient(handler) { Timeout = TimeSpan.FromMilliseconds(50000) })
+      {
+        var data = client.GetByteArrayAsync(url).GetAwaiter().GetResult();
+        return new StreamReader(new MemoryStream(data), Encoding.GetEncoding(0));
+      }
     }
 
     private int GetCode(string content)
@@ -380,13 +382,13 @@ namespace MPTagThat.Core.GnuDB
       int drive = Util.Drive2BassID(driveLetter);
       if (drive > -1)
       {
-        string id = BassCd.BASS_CD_GetID(drive, BASSCDId.BASS_CDID_CDDB);
+        string id = BassCd.GetID(drive, CDID.CDDB);
         if (id == null)
         {
           return retval;
         }
         retval = id.Replace(' ', separator);
-        BassCd.BASS_CD_Release(drive);
+        BassCd.Release(drive);
       }
       return retval;
     }
@@ -397,9 +399,9 @@ namespace MPTagThat.Core.GnuDB
       int drive = Util.Drive2BassID(driveLetter);
       if (drive > -1)
       {
-        string id = BassCd.BASS_CD_GetID(drive, BASSCDId.BASS_CDID_CDDB);
+        string id = BassCd.GetID(drive, CDID.CDDB);
         retval = id.Substring(0, 8);
-        BassCd.BASS_CD_Release(drive);
+        BassCd.Release(drive);
       }
 
       return retval;

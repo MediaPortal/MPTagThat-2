@@ -24,6 +24,7 @@ using MPTagThat.Core.Events;
 using MPTagThat.Core.Services.Logging;
 using MPTagThat.Core.Services.Settings;
 using MPTagThat.Core.Services.Settings.Setting;
+using ManagedBass.Cd;
 using Prism.Ioc;
 using Syncfusion.UI.Xaml.Grid;
 using Syncfusion.Windows.Controls.Input;
@@ -38,13 +39,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using TagLib;
-using Un4seen.Bass.AddOn.Cd;
 using WPFLocalizeExtension.Engine;
 using Binding = System.Windows.Data.Binding;
 using File = TagLib.File;
 using GridViewColumn = MPTagThat.Core.Common.GridViewColumn;
 using Image = System.Drawing.Image;
 using Tag = TagLib.Id3v2.Tag;
+using System.Net.Http;
 // ReSharper disable StringIndexOfIsCultureSpecific.1
 // ReSharper disable StringLiteralTypo
 
@@ -830,15 +831,13 @@ namespace MPTagThat.Core.Utils
       string responseString = null;
       try
       {
-        var request = (HttpWebRequest)WebRequest.Create(requestString);
-        request.Proxy.Credentials = CredentialCache.DefaultCredentials;
-        request.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.116 Safari/537.36";
-        var response = (HttpWebResponse)request.GetResponse();
-        using (var responseStream = response.GetResponseStream())
+        using (var client = new HttpClient())
         {
-          using (var reader = new StreamReader(responseStream))
+          client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.116 Safari/537.36");
+          var response = client.GetAsync(requestString).Result;
+          if (response.IsSuccessStatusCode)
           {
-            responseString = reader.ReadToEnd();
+            responseString = response.Content.ReadAsStringAsync().Result;
           }
         }
       }
@@ -1640,10 +1639,10 @@ namespace MPTagThat.Core.Utils
     /// <returns></returns>
     public static int Drive2BassID(char driveLetter)
     {
-      BASS_CD_INFO cdinfo = new BASS_CD_INFO();
+      CDInfo cdinfo = new CDInfo();
       for (int i = 0; i < 25; i++)
       {
-        if (BassCd.BASS_CD_GetInfo(i, cdinfo))
+        if (BassCd.GetInfo(i, out cdinfo))
         {
           if (cdinfo.DriveLetter == driveLetter)
             return i;

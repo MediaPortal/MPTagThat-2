@@ -34,9 +34,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Runtime.Remoting.Lifetime;
 using System.Threading.Tasks;
-using Un4seen.Bass;
+using ManagedBass;
 using Recording = Hqub.MusicBrainz.Entities.Recording;
 using Release = Hqub.MusicBrainz.Entities.Release;
 
@@ -186,28 +185,28 @@ namespace MPTagThat.SongGrid.Commands
     /// <returns></returns>
     private async Task<List<MusicBrainzRecording>> GetRecordings(string file)
     {
-      var stream = Bass.BASS_StreamCreateFile(file, 0, 0, BASSFlag.BASS_STREAM_DECODE);
-      var chInfo = Bass.BASS_ChannelGetInfo(stream);
+      var stream = Bass.CreateStream(file, 0, 0, BassFlags.Decode);
+      var chInfo = Bass.ChannelGetInfo(stream);
 
-      var bufLen = (int)Bass.BASS_ChannelSeconds2Bytes(stream, 120.0);
+      var bufLen = (int)Bass.ChannelSeconds2Bytes(stream, 120.0);
       var buf = new short[bufLen];
 
       var chromaContext = new ChromaContext();
-      chromaContext.Start(chInfo.freq, chInfo.chans);
+      chromaContext.Start(chInfo.Frequency, chInfo.Channels);
 
-      var length = Bass.BASS_ChannelGetData(stream, buf, bufLen);
+      var length = Bass.ChannelGetData(stream, buf, bufLen);
       chromaContext.Feed(buf, length / 2);
 
       chromaContext.Finish();
 
       var fingerPrint = chromaContext.GetFingerprint();
 
-      Configuration.ClientKey = "mfbgmu2P";
+      AcoustID.Configuration.ClientKey = "mfbgmu2P";
       var lookupSvc = new LookupService();
 
-      var len = Bass.BASS_ChannelGetLength(stream, BASSMode.BASS_POS_BYTE);
-      var time = Bass.BASS_ChannelBytes2Seconds(stream, len);
-      Bass.BASS_StreamFree(stream);
+      var len = Bass.ChannelGetLength(stream, PositionFlags.Bytes);
+      var time = Bass.ChannelBytes2Seconds(stream, len);
+      Bass.StreamFree(stream);
 
 
       var releases = new List<MusicBrainzRecording>();

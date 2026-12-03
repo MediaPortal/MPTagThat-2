@@ -20,9 +20,6 @@
 
 using System;
 using System.Globalization;
-using System.IO;
-using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 
@@ -73,21 +70,19 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
       var urlString = SiteBaseUrl + "/lyrics/" + firstLetter + "/" + artist + "/" + title + ".html";
 
-      var client = new LyricsWebClient();
-
-      var uri = new Uri(urlString);
-      client.OpenReadCompleted += CallbackMethod;
-      client.OpenReadAsync(uri);
-
-      while (Complete == false)
+      using (var client = new LyricsWebClient())
       {
-        if (MEventStopSiteSearches.WaitOne(1, true))
+        try
+        {
+          ProcessResponse(client.DownloadString(new Uri(urlString), SearchCancellationToken));
+        }
+        catch
+        {
+          LyricText = NotFound;
+        }
+        finally
         {
           Complete = true;
-        }
-        else
-        {
-          Thread.Sleep(300);
         }
       }
     }
@@ -126,41 +121,21 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     #region private methods
 
-    private void CallbackMethod(object sender, OpenReadCompletedEventArgs e)
+    private void ProcessResponse(string line)
     {
-      Stream reply = null;
-      StreamReader reader = null;
-
-      try
+      var match = Regex.Match(line, LyricsMarkPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+      if (match.Success)
       {
-        reply = e.Result;
-        reader = new StreamReader(reply, Encoding.UTF8);
-
-        var line = reader.ReadToEnd();
-        var match = Regex.Match(line, LyricsMarkPattern, RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        if (match.Success)
-        {
-          LyricText = match.Groups[1].Value;
-        }
-
-        if (LyricText.Length > 0)
-        {
-          CleanLyrics();
-        }
-        else
-        {
-          LyricText = NotFound;
-        }
+        LyricText = match.Groups[1].Value;
       }
-      catch
+
+      if (LyricText.Length > 0)
+      {
+        CleanLyrics();
+      }
+      else
       {
         LyricText = NotFound;
-      }
-      finally
-      {
-        reader?.Close();
-        reply?.Close();
-        Complete = true;
       }
     }
 

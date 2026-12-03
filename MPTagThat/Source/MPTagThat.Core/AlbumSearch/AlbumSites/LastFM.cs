@@ -67,7 +67,7 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
       try
       {
         var task = GetAlbumQuery();
-        var result = task.Result; // Ignoring the result here, since we have added the album already in the task. 
+        var result = task.WaitAsync(SearchCancellationToken).GetAwaiter().GetResult(); // Ignoring the result here, since we have added the album already in the task. 
 
         _log.Debug($"LastFM: Found {Albums.Count} albums");
       }
@@ -110,7 +110,10 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
 
         discs.Add(albumTracks);
         album.Discs = discs;
-        Albums.Add(album);
+        if (!SearchCancellationToken.IsCancellationRequested)
+        {
+          Albums.Add(album);
+        }
       }
 
       // We don't need to return really anything. Just to satisfy that a Task can't return void

@@ -72,7 +72,6 @@ namespace MPTagThat.Core.Services.Logging
       fileTarget.FileName = fullFileName;
       fileTarget.MaxArchiveFiles = Maxarchives;
       fileTarget.ArchiveFileName = $@"{logPath}\Archive\{Path.GetFileNameWithoutExtension(fileName)}.log";
-      fileTarget.ArchiveNumbering = ArchiveNumberingMode.Rolling;
       fileTarget.ArchiveOldFileOnStartup = true;
       fileTarget.KeepFileOpen = true;
       fileTarget.OpenFileCacheTimeout = 30;
