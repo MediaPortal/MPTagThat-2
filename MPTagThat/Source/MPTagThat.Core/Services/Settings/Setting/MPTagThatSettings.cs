@@ -161,7 +161,7 @@ namespace MPTagThat.Core.Services.Settings.Setting
     #region Lyrics
 
     [Setting(SettingScope.User, "")]
-    public List<string> LyricSites { get; set; } = new List<string>() { "Lyrics007", "Lyricsmode", "LyricsNet", "LyricsOnDemand", "LyricWiki" };
+    public List<string> LyricSites { get; set; } = new List<string>() { "LrcLib", "LyricsOvh", "Lyricsmode", "LyricsOnDemand" };
 
     [Setting(SettingScope.User, "")]
     public List<string> SelectedLyricSites { get; set; } = new List<string>();

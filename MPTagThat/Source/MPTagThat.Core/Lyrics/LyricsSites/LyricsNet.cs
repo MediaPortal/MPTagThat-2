@@ -144,7 +144,9 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     public override bool SiteActive()
     {
-      return true;
+      // lyrics.com is reachable, but lyrics pages are now JS-rendered / often report
+      // "Lyrics currently unavailable", so the old <pre id="lyric-body-text"> scraper no longer works.
+      return false;
     }
 
     #endregion interface implemetation

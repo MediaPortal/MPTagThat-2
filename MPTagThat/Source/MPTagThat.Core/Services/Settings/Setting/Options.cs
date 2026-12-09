@@ -21,9 +21,11 @@
 using MPTagThat.Core.Common;
 using MPTagThat.Core.Common.Song;
 using MPTagThat.Core.Events;
+using MPTagThat.Core.Lyrics.LyricsSites;
 using Prism.Ioc;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Media;
 
@@ -332,6 +334,23 @@ namespace MPTagThat.Core.Services.Settings.Setting
 
         _MPTagThatSettings = new MPTagThatSettings();
         settings.Load(_MPTagThatSettings);
+
+        // Keep the lyrics provider list current: add the API providers and drop dead sites.
+        _MPTagThatSettings.LyricSites ??= new List<string>();
+        _MPTagThatSettings.SelectedLyricSites ??= new List<string>();
+
+        if (!_MPTagThatSettings.LyricSites.Contains("LrcLib"))
+        {
+          _MPTagThatSettings.LyricSites.Insert(0, "LrcLib");
+        }
+        if (!_MPTagThatSettings.LyricSites.Contains("LyricsOvh"))
+        {
+          _MPTagThatSettings.LyricSites.Insert(1, "LyricsOvh");
+        }
+
+        var activeLyricSites = LyricsSiteFactory.LyricsSitesNames();
+        _MPTagThatSettings.LyricSites = _MPTagThatSettings.LyricSites.Where(activeLyricSites.Contains).ToList();
+        _MPTagThatSettings.SelectedLyricSites = _MPTagThatSettings.SelectedLyricSites.Where(activeLyricSites.Contains).ToList();
 
         // Set default values for Lyrics Search Sites, when starting the first time
         if (_MPTagThatSettings.SelectedLyricSites.Count == 0)

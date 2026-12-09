@@ -33,16 +33,21 @@ namespace MPTagThat.Core.Lyrics
   /// </summary>
   internal class LyricsWebClient : IDisposable
   {
-    private const string UserAgent = @"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+    private const string DefaultUserAgent = @"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
     private readonly HttpClient _httpClient;
 
     public LyricsWebClient()
-      : this(null)
+      : this(null, null)
     {
     }
 
     public LyricsWebClient(string referer)
+      : this(referer, null)
+    {
+    }
+
+    public LyricsWebClient(string referer, string userAgent)
     {
       var handler = new HttpClientHandler
       {
@@ -52,7 +57,13 @@ namespace MPTagThat.Core.Lyrics
       };
 
       _httpClient = new HttpClient(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
-      _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+
+      var effectiveUserAgent = string.IsNullOrWhiteSpace(userAgent) ? DefaultUserAgent : userAgent;
+      if (!_httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd(effectiveUserAgent))
+      {
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", effectiveUserAgent);
+      }
+
       if (!string.IsNullOrEmpty(referer))
       {
         _httpClient.DefaultRequestHeaders.Referrer = new Uri(referer);

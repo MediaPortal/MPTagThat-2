@@ -113,7 +113,8 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     public override bool SiteActive()
     {
-      return true;
+      // Fandom/LyricWiki responds with a Cloudflare challenge (HTTP 403) to non-browser clients.
+      return false;
     }
 
     public override string Name => SiteName;

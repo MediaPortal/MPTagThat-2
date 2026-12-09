@@ -42,7 +42,7 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     #region patterns
 
     // lyrics mark pattern 
-    private const string LyricsMarkPattern = @".*<div id=""lyrics_text"" .*?"">(.*?)<div";
+    private const string LyricsMarkPattern = @"<div id=""lyrics_text""[^>]*>(.*?)</div>";
 
     #endregion patterns
 
@@ -144,13 +144,14 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     {
       LyricText = LyricText.Replace("</span>", "");
       LyricText = LyricText.Replace("&quot;", "\"");
-      LyricText = LyricText.Replace("<br>", " ");
-      LyricText = LyricText.Replace("<br />", " ");
-      LyricText = LyricText.Replace("<BR>", " ");
+      LyricText = LyricText.Replace("<br>", "\r\n");
+      LyricText = LyricText.Replace("<br />", "\r\n");
+      LyricText = LyricText.Replace("<BR>", "\r\n");
       LyricText = LyricText.Replace("&amp;", "&");
       LyricText = Regex.Replace(LyricText, ".*(<span class=.*>).*", MatchReplace, RegexOptions.Multiline);
       // Need to execute it twice for some reason the first run didn't clean the first occurence
       LyricText = Regex.Replace(LyricText, ".*(<span class=.*>).*", MatchReplace, RegexOptions.Multiline);
+      LyricText = System.Net.WebUtility.HtmlDecode(LyricText);
       LyricText = LyricText.Trim();
     }
 

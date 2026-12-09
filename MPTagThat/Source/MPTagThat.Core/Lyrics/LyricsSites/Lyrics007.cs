@@ -101,7 +101,8 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
 
     public override bool SiteActive()
     {
-      return true;
+      // lyrics007.com no longer resolves / is unreachable.
+      return false;
     }
 
     public override string Name => SiteName;
