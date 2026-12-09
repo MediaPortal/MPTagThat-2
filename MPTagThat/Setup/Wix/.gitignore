@@ -1,0 +1,3 @@
+bin/
+obj/
+MPTagThat.Installer.Bundle/redist/*.exe

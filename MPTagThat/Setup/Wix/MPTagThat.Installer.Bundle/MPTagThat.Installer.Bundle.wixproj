@@ -1,0 +1,12 @@
+<Project Sdk="WixToolset.Sdk/7.0.1">
+  <PropertyGroup>
+    <OutputName>MPTagThat_setup</OutputName>
+    <OutputType>Bundle</OutputType>
+    <DefineConstants>SetupDir=$(MSBuildProjectDirectory)\..\..;RuntimeInstaller=$(MSBuildProjectDirectory)\redist\windowsdesktop-runtime-10.0.15-win-x64.exe</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.BootstrapperApplications.wixext" Version="7.0.1" />
+    <PackageReference Include="WixToolset.Netfx.wixext" Version="7.0.1" />
+    <ProjectReference Include="..\MPTagThat.Installer.Package\MPTagThat.Installer.Package.wixproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      WiX v7 requires accepting the Open Source Maintenance Fee (OSMF) EULA.
+      The OSMF fee itself applies only to users/orgs with annual gross revenue
+      >= US$10,000. This project accepts the EULA; verify your own eligibility
+      at https://docs.firegiant.com/wix/osmf/.
+    -->
+    <AcceptEula>wix7</AcceptEula>
+  </PropertyGroup>
+</Project>

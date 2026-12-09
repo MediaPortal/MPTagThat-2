@@ -1,0 +1,13 @@
+<Project Sdk="WixToolset.Sdk/7.0.1">
+  <PropertyGroup>
+    <OutputName>MPTagThat</OutputName>
+    <OutputType>Package</OutputType>
+    <Platform>x64</Platform>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <SuppressIces>ICE38;ICE60;ICE64;ICE91</SuppressIces>
+    <DefineConstants>DistributionDir=$(MSBuildProjectDirectory)\..\..\..\Bin;BaseSourceDir=$(MSBuildProjectDirectory)\..\..\..\Source\MPTagThat.Base;SetupDir=$(MSBuildProjectDirectory)\..\..</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="7.0.1" />
+  </ItemGroup>
+</Project>
