@@ -166,9 +166,10 @@ namespace MPTagThat.Core.Services.MusicDatabase
     /// <summary>
     /// Used by the AutoCorrect script
     /// </summary>
-    /// <param name="sql"></param>
+    /// <param name="artistType">The column to select (Name or SortName).</param>
+    /// <param name="artist">The artist name to look up.</param>
     /// <returns></returns>
-    List<string> GetAutoCorrectArtists(string sql);
+    List<string> GetAutoCorrectArtists(string artistType, string artist);
 
     /// <summary>
     /// Close the SQLite database to allow updates

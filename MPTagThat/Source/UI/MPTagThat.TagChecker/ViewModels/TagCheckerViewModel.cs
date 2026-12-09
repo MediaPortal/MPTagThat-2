@@ -318,7 +318,6 @@ namespace MPTagThat.TagChecker.ViewModels
       var searchList = new List<string>() { " feat ", " feat. ", " ft ", " ft. ", " vs ", " vs. " };
       var foundArtists = new List<string>();
       var artistSplit = new List<string>();
-      var sqlStmt = "select {0} from artist where name like '{1}' or sortname like '{1}'";
 
       var artist = item.OriginalItem.Trim();
 
@@ -366,8 +365,7 @@ namespace MPTagThat.TagChecker.ViewModels
           multiArtists = true;
         }
         var tmpArtist = Util.RemoveInvalidChars(searchArtist);
-        var sql = string.Format(sqlStmt, artistType, tmpArtist);
-        var returnedArtists = ContainerLocator.Current.Resolve<IMusicDatabase>().GetAutoCorrectArtists(sql);
+        var returnedArtists = ContainerLocator.Current.Resolve<IMusicDatabase>().GetAutoCorrectArtists(artistType, tmpArtist);
         if (returnedArtists.Count > 0)
         {
           foundArtists.Add(returnedArtists[0]);

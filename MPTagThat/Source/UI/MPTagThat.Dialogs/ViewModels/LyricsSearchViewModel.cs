@@ -40,7 +40,7 @@ using WPFLocalizeExtension.Engine;
 
 namespace MPTagThat.Dialogs.ViewModels
 {
-  public class LyricsSearchViewModel : DialogViewModelBase, ILyricsSearch
+  public class LyricsSearchViewModel : DialogViewModelBase, ILyricsSearch, IDisposable
   {
     #region Variables
 
@@ -52,6 +52,7 @@ namespace MPTagThat.Dialogs.ViewModels
 
     private Queue _lyricsQueue;
     private ManualResetEvent _eventStopThread;
+    private bool _disposed;
     private Thread _lyricControllerThread;
 
     private List<SongData> _songs;
@@ -333,11 +334,41 @@ namespace MPTagThat.Dialogs.ViewModels
       }
 
       log.Debug("Stop all threads");
-      _bgWorkerLyrics.CancelAsync();
-      if (_lyricControllerThread != null && _lyricControllerThread.IsAlive) // thread is active
+      _bgWorkerLyrics?.CancelAsync();
+      if (_eventStopThread != null && _lyricControllerThread != null && _lyricControllerThread.IsAlive) // thread is active
       {
         _eventStopThread.Set();
       }
+    }
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        StopThread();
+
+        _bgWorkerLyrics?.Dispose();
+        _bgWorkerLyrics = null;
+
+        _lc?.Dispose();
+        _lc = null;
+
+        _eventStopThread?.Dispose();
+        _eventStopThread = null;
+      }
+
+      _disposed = true;
     }
 
     private string GetStrippedPrefixArtist(string artist, string[] strippedPrefixStringArray)

@@ -44,6 +44,7 @@ namespace MPTagThat.Core.Lyrics
     private readonly LyricsController _mLyricsController;
 
     // Uses to inform the specified site searches to stop searching and exit
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Shared with worker threads; kept alive until they have stopped.")]
     private readonly ManualResetEvent _mEventStopSiteSearches;
 
     private readonly bool _mAllowAllToComplete;
@@ -59,6 +60,7 @@ namespace MPTagThat.Core.Lyrics
     private bool _mSearchHasEnded;
     private bool _disposed;
     private int _mSitesSearched;
+    private readonly object _lock = new object();
 
     #endregion
 
@@ -92,18 +94,28 @@ namespace MPTagThat.Core.Lyrics
 
     public void Dispose()
     {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
       if (_disposed)
       {
         return;
       }
 
+      if (disposing)
+      {
+        _mSearchHasEnded = true;
+        _mEventStopSiteSearches.Set();
+        _timer.Enabled = false;
+        _timer.Stop();
+        _timer.Close();
+        _timer.Dispose();
+      }
+
       _disposed = true;
-      _mSearchHasEnded = true;
-      _mEventStopSiteSearches.Set();
-      _timer.Enabled = false;
-      _timer.Stop();
-      _timer.Close();
-      _timer.Dispose();
     }
 
     public void Run()
@@ -148,7 +160,7 @@ namespace MPTagThat.Core.Lyrics
     {
       if (_mSearchHasEnded == false)
       {
-        Monitor.Enter(this);
+        Monitor.Enter(_lock);
         try
         {
           ++_mSitesSearched;
@@ -185,7 +197,7 @@ namespace MPTagThat.Core.Lyrics
         }
         finally
         {
-          Monitor.Exit(this);
+          Monitor.Exit(_lock);
         }
       }
       return false;
@@ -195,7 +207,7 @@ namespace MPTagThat.Core.Lyrics
     {
       if (_mSearchHasEnded == false)
       {
-        Monitor.Enter(this);
+        Monitor.Enter(_lock);
         try
         {
           if (!lyric.Equals("Not found") && lyric.Length != 0)
@@ -220,7 +232,7 @@ namespace MPTagThat.Core.Lyrics
         }
         finally
         {
-          Monitor.Exit(this);
+          Monitor.Exit(_lock);
         }
       }
       return false;

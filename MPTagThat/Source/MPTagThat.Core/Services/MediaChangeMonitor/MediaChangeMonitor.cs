@@ -27,7 +27,7 @@ using System.Management;
 
 namespace MPTagThat.Core.Services.MediaChangeMonitor
 {
-  public class MediaChangeMonitor : IMediaChangeMonitor
+  public class MediaChangeMonitor : IMediaChangeMonitor, IDisposable
   {
     #region Event delegates
 
@@ -40,6 +40,7 @@ namespace MPTagThat.Core.Services.MediaChangeMonitor
 
     private readonly NLogLogger log = ContainerLocator.Current.Resolve<ILogger>()?.GetLogger;
     private ManagementEventWatcher _watcher;
+    private bool _disposed;
 
     #endregion
 
@@ -47,12 +48,6 @@ namespace MPTagThat.Core.Services.MediaChangeMonitor
 
     public MediaChangeMonitor()
     {
-    }
-
-    ~MediaChangeMonitor()
-    {
-      _watcher?.Stop();
-      _watcher = null;
     }
 
     #endregion
@@ -97,7 +92,29 @@ namespace MPTagThat.Core.Services.MediaChangeMonitor
     public void StopListening()
     {
       _watcher?.Stop();
+      _watcher?.Dispose();
       _watcher = null;
+    }
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        StopListening();
+      }
+
+      _disposed = true;
     }
 
     #endregion

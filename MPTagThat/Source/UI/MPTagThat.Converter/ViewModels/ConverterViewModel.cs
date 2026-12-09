@@ -52,7 +52,7 @@ using MessageBox = System.Windows.MessageBox;
 
 namespace MPTagThat.Converter.ViewModels
 {
-  public class ConverterViewModel : BindableBase
+  public class ConverterViewModel : BindableBase, IDisposable
   {
     #region Variables
 
@@ -64,6 +64,7 @@ namespace MPTagThat.Converter.ViewModels
     private Thread _threadConvert;
     private bool _conversionActive = false;
     private CancellationTokenSource _cts;
+    private bool _disposed;
     private string _encoder = null;
 
     private int _defaultBitRateIndex;
@@ -794,7 +795,31 @@ namespace MPTagThat.Converter.ViewModels
       {
         _cts.Cancel();
       }
+
       _conversionActive = false;
+    }
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
+      }
+
+      _disposed = true;
     }
 
     /// <summary>
@@ -987,7 +1012,8 @@ namespace MPTagThat.Converter.ViewModels
       }
       finally
       {
-        _cts.Dispose();
+        _cts?.Dispose();
+        _cts = null;
         _conversionActive = false;
         IsBusy = false;
       }

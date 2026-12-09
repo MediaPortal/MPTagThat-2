@@ -49,6 +49,7 @@ namespace MPTagThat.Core.Lyrics
     private int _nrOfLyricsFound;
     private int _nrOfLyricsNotFound;
     private int _nrOfLyricsSearched;
+    private bool _disposed;
 
 
     public LyricsController(ILyricsSearch dialog,
@@ -93,8 +94,25 @@ namespace MPTagThat.Core.Lyrics
 
     public void Dispose()
     {
-      StopAllSearches();
-      FinishThread("", "", "The search has ended.", "");
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        StopAllSearches();
+        FinishThread("", "", "The search has ended.", "");
+        _eventStoppedLyricController.Dispose();
+      }
+
+      _disposed = true;
     }
 
     #endregion

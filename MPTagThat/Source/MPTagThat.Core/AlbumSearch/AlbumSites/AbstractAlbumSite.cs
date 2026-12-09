@@ -18,6 +18,7 @@
 
 #region
 
+using System;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -25,13 +26,13 @@ using System.Threading;
 
 namespace MPTagThat.Core.AlbumSearch.AlbumSites
 {
-  public abstract class AbstractAlbumSite
+  public abstract class AbstractAlbumSite : IDisposable
   {
     #region Variables
 
     public const string NotFound = "Not found";
 
-    private CancellationTokenSource _cancellationTokenSource;
+    private bool _disposed;
 
     #endregion
 
@@ -87,9 +88,9 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
 
     public void GetAlbumInfo()
     {
-      using (_cancellationTokenSource = new CancellationTokenSource(TimeLimit))
+      using (var cancellationTokenSource = new CancellationTokenSource(TimeLimit))
       {
-        SearchCancellationToken = _cancellationTokenSource.Token;
+        SearchCancellationToken = cancellationTokenSource.Token;
         SearchCancellationToken.Register(() =>
         {
           Albums.Clear();
@@ -105,6 +106,27 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
           SearchCancellationToken = CancellationToken.None;
         }
       }
+    }
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        // No managed resources owned by the base class.
+      }
+
+      _disposed = true;
     }
 
     #endregion

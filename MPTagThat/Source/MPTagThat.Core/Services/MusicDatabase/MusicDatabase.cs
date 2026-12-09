@@ -47,7 +47,7 @@ namespace MPTagThat.Core.Services.MusicDatabase
   /// <summary>
   /// This class handles all related RavenDB actions
   /// </summary>
-  public class MusicDatabase : IMusicDatabase
+  public partial class MusicDatabase : IMusicDatabase, IDisposable
   {
     #region Variables
 
@@ -56,17 +56,18 @@ namespace MPTagThat.Core.Services.MusicDatabase
     private readonly string _defaultMusicDatabaseName = "MusicDatabase";
     private LiteDatabase _store;
     private SQLiteConnection _sqLiteConnection;
+    private bool _disposed;
 
     private BackgroundWorker _bgwScanShare;
     private int _audioFiles;
     private DateTime _scanStartTime;
 
-    private readonly Dictionary<string, LiteDatabase> _stores = new Dictionary<string, LiteDatabase>();
-    private readonly StatusBarEvent _progressEvent = new StatusBarEvent { Type = StatusBarEvent.StatusTypes.CurrentFile };
-    private readonly DatabaseScanEvent _databaseScanEvent = new DatabaseScanEvent();
+    private readonly Dictionary<string, LiteDatabase> _stores = [];
+    private readonly StatusBarEvent _progressEvent = new() { Type = StatusBarEvent.StatusTypes.CurrentFile };
+    private readonly DatabaseScanEvent _databaseScanEvent = new();
 
-    private readonly string[] _indexedTags = { "artist", "albumartist", "album", "composer", "genre", "title", "type", "fullfilename" };
-    private readonly Regex _queryRegex = new Regex("\\w+?(\\s?\\:|\\s?=|\\s?!=)\\\"?.+?\\\"?(?=(\\sAND|\\sOR|\\s&|\\s\\||$))");
+    private readonly string[] _indexedTags = ["artist", "albumartist", "album", "composer", "genre", "title", "type", "fullfilename"];
+    private readonly Regex _queryRegex = QueryRegex();
 
     #endregion
 
@@ -134,9 +135,9 @@ namespace MPTagThat.Core.Services.MusicDatabase
     public LiteDatabase GetDocumentStoreFor(string databaseName)
     {
       log.Trace($"Getting database store for {databaseName}");
-      if (_stores.ContainsKey(databaseName))
+      if (_stores.TryGetValue(databaseName, out LiteDatabase value1))
       {
-        return _stores[databaseName];
+        return value1;
       }
 
       try
@@ -241,7 +242,7 @@ namespace MPTagThat.Core.Services.MusicDatabase
 
         // Notify the treeview about database change to refresh
 
-        GenericEvent evt = new GenericEvent
+        GenericEvent evt = new()
         {
           Action = "toggledatabaseview"
         };
@@ -283,8 +284,12 @@ namespace MPTagThat.Core.Services.MusicDatabase
         }
       }
 
-      StatusBarEvent msg = new StatusBarEvent { CurrentFolder = "", CurrentProgress = -1 };
-      msg.NumberOfFiles = 0;
+      StatusBarEvent msg = new()
+      {
+        CurrentFolder = "",
+        CurrentProgress = -1,
+        NumberOfFiles = 0
+      };
       EventSystem.Publish(msg);
 
       List<SongData> result = null;
@@ -292,7 +297,7 @@ namespace MPTagThat.Core.Services.MusicDatabase
       var sql = "";
       if (query.StartsWith("dbview:"))
       {
-        sql = "select $ from songs where " + query.Substring(7);
+        sql = string.Concat("select $ from songs where ", query.AsSpan(7));
       }
       else if (_indexedTags.Any(query.ToLower().StartsWith))
       {
@@ -312,7 +317,7 @@ namespace MPTagThat.Core.Services.MusicDatabase
       log.Info($"Query returned {resultSet.Count} results");
 
       // need to do our own ordering
-      result = resultSet.OrderBy(x => x.DiscNumber).ThenBy(x => x.TrackNumber).ThenBy(x => x.Artist).ToList();
+      result = [.. resultSet.OrderBy(x => x.DiscNumber).ThenBy(x => x.TrackNumber).ThenBy(x => x.Artist)];
 
       msg.CurrentProgress = 0;
       msg.NumberOfFiles = result.Count;
@@ -340,8 +345,8 @@ namespace MPTagThat.Core.Services.MusicDatabase
         var token = new string[2];
         if ((comparator.Length > 1))
         {
-          token[0] = fullString.Substring(0, fullString.IndexOf(comparator, StringComparison.Ordinal) - 1);
-          token[1] = fullString.Substring(fullString.IndexOf(comparator, StringComparison.Ordinal) + 2).Trim();
+          token[0] = fullString[..(fullString.IndexOf(comparator, StringComparison.Ordinal) - 1)];
+          token[1] = fullString[(fullString.IndexOf(comparator, StringComparison.Ordinal) + 2)..].Trim();
         }
         else
         {
@@ -847,9 +852,12 @@ namespace MPTagThat.Core.Services.MusicDatabase
       artist = Util.RemoveInvalidChars(artist);
       if (_sqLiteConnection != null)
       {
-        var sql = $"select name,sortname from artist where name like '{artist}%' or name like '% {artist}%'";
-        var command = new SQLiteCommand(sql, _sqLiteConnection);
-        var reader = command.ExecuteReader();
+        using var command = new SQLiteCommand(
+                 "select name,sortname from artist where name like @prefix or name like @contains",
+                 _sqLiteConnection);
+        command.Parameters.AddWithValue("@prefix", artist + "%");
+        command.Parameters.AddWithValue("@contains", "% " + artist + "%");
+        using var reader = command.ExecuteReader();
         while (reader.Read())
         {
           artists.Add(reader["Name"].ToString());
@@ -865,9 +873,10 @@ namespace MPTagThat.Core.Services.MusicDatabase
     /// <summary>
     /// Search for the Artist to do auto correction
     /// </summary>
-    /// <param name="sql"></param>
+    /// <param name="artistType">The column to select (Name or SortName)</param>
+    /// <param name="artist">The artist name to look up</param>
     /// <returns></returns>
-    public List<string> GetAutoCorrectArtists(string sql)
+    public List<string> GetAutoCorrectArtists(string artistType, string artist)
     {
       var artists = new List<string>();
 
@@ -876,14 +885,34 @@ namespace MPTagThat.Core.Services.MusicDatabase
 
       if (_sqLiteConnection != null)
       {
-        var command = new SQLiteCommand(sql, _sqLiteConnection);
-        var reader = command.ExecuteReader();
-        while (reader.Read())
+        // The selected column cannot be parameterized, so only allow the two known columns.
+        if (artistType == "SortName")
         {
-          artists.Add(reader[0].ToString());
+          using var command = new SQLiteCommand(
+                   "select sortname from artist where name like @pattern or sortname like @pattern",
+                   _sqLiteConnection);
+          command.Parameters.AddWithValue("@pattern", artist);
+          ReadArtistNames(command, artists);
+        }
+        else
+        {
+          using var command = new SQLiteCommand(
+                   "select name from artist where name like @pattern or sortname like @pattern",
+                   _sqLiteConnection);
+          command.Parameters.AddWithValue("@pattern", artist);
+          ReadArtistNames(command, artists);
         }
       }
       return artists;
+    }
+
+    private static void ReadArtistNames(SQLiteCommand command, List<string> artists)
+    {
+      using var reader = command.ExecuteReader();
+      while (reader.Read())
+      {
+        artists.Add(reader[0].ToString());
+      }
     }
 
     /// <summary>
@@ -897,6 +926,43 @@ namespace MPTagThat.Core.Services.MusicDatabase
         _sqLiteConnection.Dispose();
         _sqLiteConnection = null;
       }
+    }
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        _bgwScanShare?.Dispose();
+        _bgwScanShare = null;
+
+        CloseAutoCorrectDatabase();
+
+        var store = _store;
+        _store = null;
+        store?.Dispose();
+
+        foreach (var otherStore in _stores.Values)
+        {
+          if (!ReferenceEquals(otherStore, store))
+          {
+            otherStore?.Dispose();
+          }
+        }
+        _stores.Clear();
+      }
+
+      _disposed = true;
     }
 
     public void OpenAutoCorrectDatabase(string database)
@@ -1058,12 +1124,11 @@ namespace MPTagThat.Core.Services.MusicDatabase
 
     private SongData StoreCoverArt(SongData song)
     {
-      HashAlgorithm sha = new SHA1CryptoServiceProvider();
       // Check for pictures in the song and add it to the hash list
       // For database objects, the pictures are hashed and stored in the cover art folder
       foreach (Picture picture in song.Pictures)
       {
-        string hash = BitConverter.ToString(sha.ComputeHash(picture.Data)).Replace("-", string.Empty);
+        string hash = BitConverter.ToString(SHA1.HashData(picture.Data)).Replace("-", string.Empty);
         song.PictureHashList.Add(hash);
         string fullFileName = $"{_options.StartupSettings.CoverArtFolder}{hash}.png";
         if (!File.Exists(fullFileName))
@@ -1074,7 +1139,7 @@ namespace MPTagThat.Core.Services.MusicDatabase
             if (img != null)
             {
               // Need to make a copy, otherwise we have a GDI+ Error
-              Bitmap bCopy = new Bitmap(img);
+              Bitmap bCopy = new(img);
               bCopy.Save(fullFileName, ImageFormat.Png);
             }
           }
@@ -1094,9 +1159,9 @@ namespace MPTagThat.Core.Services.MusicDatabase
     /// </summary>
     private IEnumerable<FileInfo> GetFiles(DirectoryInfo dirInfo, bool recursive)
     {
-      Queue<DirectoryInfo> directories = new Queue<DirectoryInfo>();
+      Queue<DirectoryInfo> directories = new();
       directories.Enqueue(dirInfo);
-      Queue<FileInfo> files = new Queue<FileInfo>();
+      Queue<FileInfo> files = new();
       while (files.Count > 0 || directories.Count > 0)
       {
         if (files.Count > 0)
@@ -1137,6 +1202,9 @@ namespace MPTagThat.Core.Services.MusicDatabase
         }
       }
     }
+
+    [GeneratedRegex("\\w+?(\\s?\\:|\\s?=|\\s?!=)\\\"?.+?\\\"?(?=(\\sAND|\\sOR|\\s&|\\s\\||$))")]
+    private static partial Regex QueryRegex();
 
     #endregion
   }

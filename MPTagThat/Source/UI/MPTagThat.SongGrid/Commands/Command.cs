@@ -37,6 +37,7 @@ namespace MPTagThat.SongGrid.Commands
 
     public static NLogLogger log;
     public static Options options;
+    private bool _disposed;
 
     #endregion
 
@@ -124,7 +125,18 @@ namespace MPTagThat.SongGrid.Commands
 
     public void Dispose()
     {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
 
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      _disposed = true;
     }
   }
 }

@@ -89,8 +89,7 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
     {
       log.Debug($"MusicBrainz: Querying {artistName} - {albumName}");
 
-      // Create a MusicBrainz client with TLS 1.2
-      ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+      // Create a MusicBrainz client. TLS 1.2+ is the default on .NET.
       var client = new MusicBrainzClient()
       {
         Cache = new FileRequestCache(System.IO.Path.Combine(_options.ConfigDir, "cache"))

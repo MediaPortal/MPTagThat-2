@@ -51,8 +51,6 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     // Complete
     protected bool Complete;
 
-    private CancellationTokenSource _cancellationTokenSource;
-
     /// <summary>
     /// Cancelled when the site search times out or the search is stopped.
     /// </summary>
@@ -87,9 +85,9 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
     public abstract string BaseUrl { get; }
     public void FindLyrics()
     {
-      using (_cancellationTokenSource = new CancellationTokenSource(TimeLimit))
+      using (var cancellationTokenSource = new CancellationTokenSource(TimeLimit))
       {
-        SearchCancellationToken = _cancellationTokenSource.Token;
+        SearchCancellationToken = cancellationTokenSource.Token;
 
         void RequestCancellation()
         {
@@ -97,7 +95,7 @@ namespace MPTagThat.Core.Lyrics.LyricsSites
           Complete = true;
           try
           {
-            _cancellationTokenSource?.Cancel();
+            cancellationTokenSource.Cancel();
           }
           catch (ObjectDisposedException)
           {

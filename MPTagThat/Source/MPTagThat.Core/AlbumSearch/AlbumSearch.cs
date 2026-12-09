@@ -42,6 +42,7 @@ namespace MPTagThat.Core.AlbumSearch
     public List<string> AlbumSites = new List<string>();
 
     // Uses to inform the specified site searches to stop searching and exit
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Shared with worker threads; kept alive until they have stopped.")]
     private readonly ManualResetEvent _mEventStopSiteSearches;
 
     private readonly string _artist = "";
@@ -51,6 +52,8 @@ namespace MPTagThat.Core.AlbumSearch
     private readonly Timer _timer;
 
     private int _mSitesSearched;
+    private bool _disposed;
+    private readonly object _lock = new object();
 
 
     #endregion
@@ -81,13 +84,29 @@ namespace MPTagThat.Core.AlbumSearch
 
     public void Dispose()
     {
-      SearchHasEnded = true;
-      _mEventStopSiteSearches.Set();
-      _timer.Enabled = false;
-      _timer.Stop();
-      _timer.Close();
-      _timer.Dispose();
-      _controller.SearchFinished = new object[] { };
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        SearchHasEnded = true;
+        _mEventStopSiteSearches.Set();
+        _timer.Enabled = false;
+        _timer.Stop();
+        _timer.Close();
+        _timer.Dispose();
+        _controller.SearchFinished = new object[] { };
+      }
+
+      _disposed = true;
     }
 
     public void Run()
@@ -106,8 +125,11 @@ namespace MPTagThat.Core.AlbumSearch
       {
         if (albumSearchSite != null)
         {
-          albumSearchSite.GetAlbumInfo();
-          ValidateSearchOutput(albumSearchSite.AlbumInfo, albumInfoSite);
+          using (albumSearchSite)
+          {
+            albumSearchSite.GetAlbumInfo();
+            ValidateSearchOutput(albumSearchSite.AlbumInfo, albumInfoSite);
+          }
         }
       };
       var searchThread = new Thread(job);
@@ -118,7 +140,7 @@ namespace MPTagThat.Core.AlbumSearch
     {
       if (SearchHasEnded == false)
       {
-        Monitor.Enter(this);
+        Monitor.Enter(_lock);
         try
         {
           _mSitesSearched++;
@@ -143,7 +165,7 @@ namespace MPTagThat.Core.AlbumSearch
         }
         finally
         {
-          Monitor.Exit(this);
+          Monitor.Exit(_lock);
         }
       }
       return false;

@@ -64,7 +64,7 @@ using MessageBox = System.Windows.MessageBox;
 
 namespace MPTagThat.SongGrid.ViewModels
 {
-  public class SongGridViewModel : BindableBase
+  public class SongGridViewModel : BindableBase, IDisposable
   {
     #region Variables
 
@@ -79,12 +79,33 @@ namespace MPTagThat.SongGrid.ViewModels
 
     private List<string> _nonMusicFiles = new List<string>();
     private bool _progressCancelled;
-    private bool _folderScanInProgress;
     private bool _actionCopy;
     private bool _selectAll;
     private bool _commandProcessing;
 
     private readonly System.Windows.Input.Cursor _numberOnClickCursor = new System.Windows.Input.Cursor(System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/MPTagThat;component/Resources/Images/CursorNumbering.cur")).Stream);
+    private bool _disposed;
+
+    public void Dispose()
+    {
+      Dispose(true);
+      GC.SuppressFinalize(this);
+    }
+
+    protected virtual void Dispose(bool disposing)
+    {
+      if (_disposed)
+      {
+        return;
+      }
+
+      if (disposing)
+      {
+        _numberOnClickCursor?.Dispose();
+      }
+
+      _disposed = true;
+    }
 
     #endregion
 
@@ -678,7 +699,6 @@ namespace MPTagThat.SongGrid.ViewModels
              log.Info($"Scanning folder: {_selectedFolder}");
 
              IsBusy = true;
-             _folderScanInProgress = true;
              _progressCancelled = false;
              Songs.Clear();
              _nonMusicFiles = new List<string>();
@@ -769,7 +789,6 @@ namespace MPTagThat.SongGrid.ViewModels
 
              IsBusy = false;
 
-             _folderScanInProgress = false;
              log.Trace("<<<");
            }, null);
       });

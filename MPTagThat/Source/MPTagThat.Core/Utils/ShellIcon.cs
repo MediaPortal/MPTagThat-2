@@ -36,7 +36,7 @@ namespace MPTagThat.Core.Utils
   /// </summary>
   public static class ShellIcon
   {
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct SHFILEINFO
     {
       public IntPtr hIcon;
@@ -48,20 +48,20 @@ namespace MPTagThat.Core.Utils
       public string szTypeName;
     };
 
-    class Win32
+    internal static class NativeMethods
     {
       public const uint SHGFI_ICON = 0x100;
       public const uint SHGFI_LARGEICON = 0x0; // 'Large icon
       public const uint SHGFI_SMALLICON = 0x1; // 'Small icon
       public const uint SHGFI_PIDL = 0x8; // pszPath is a pidl
 
-      [DllImport("shell32")]
-      public static extern IntPtr SHGetFileInfo(string pszPath, int dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
+      [DllImport("shell32", CharSet = CharSet.Unicode)]
+      public static extern IntPtr SHGetFileInfo([MarshalAs(UnmanagedType.LPWStr)] string pszPath, int dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
 
-      [DllImport("shell32")]
+      [DllImport("shell32", CharSet = CharSet.Unicode)]
       public static extern IntPtr SHGetFileInfo(IntPtr pidl, int dwFileAttributes, ref SHFILEINFO psfi, uint cbFileInfo, uint uFlags);
 
-      [DllImport("shell32.dll")]
+      [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
       public static extern Int32 SHParseDisplayName([MarshalAs(UnmanagedType.LPWStr)] String pszName, IntPtr pbc, out IntPtr ppidl, UInt32 sfgaoIn, out UInt32 psfgaoOut);
 
       [DllImport("User32.dll")]
@@ -71,12 +71,12 @@ namespace MPTagThat.Core.Utils
 
     public static Icon GetSmallIcon(string fileName)
     {
-      return GetIcon(fileName, Win32.SHGFI_SMALLICON);
+      return GetIcon(fileName, NativeMethods.SHGFI_SMALLICON);
     }
 
     public static BitmapImage GetSmallIcon(string fileName, bool imagesource)
     {
-      var icon = GetIcon(fileName, Win32.SHGFI_SMALLICON);
+      var icon = GetIcon(fileName, NativeMethods.SHGFI_SMALLICON);
       if (icon == null)
       {
         return null;
@@ -86,27 +86,27 @@ namespace MPTagThat.Core.Utils
 
     public static Icon GetLargeIcon(string fileName)
     {
-      return GetIcon(fileName, Win32.SHGFI_LARGEICON);
+      return GetIcon(fileName, NativeMethods.SHGFI_LARGEICON);
     }
 
     private static Icon GetIcon(string fileName, uint flags)
     {
       SHFILEINFO shinfo = new SHFILEINFO();
-      IntPtr retVal = Win32.SHGetFileInfo(fileName, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), Win32.SHGFI_ICON | flags);
+      IntPtr retVal = NativeMethods.SHGetFileInfo(fileName, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), NativeMethods.SHGFI_ICON | flags);
       if (retVal == IntPtr.Zero)
       {
         // Seems to be a special folder, so we need to try with the PIDL
-        flags |= Win32.SHGFI_ICON | Win32.SHGFI_PIDL;
+        flags |= NativeMethods.SHGFI_ICON | NativeMethods.SHGFI_PIDL;
         IntPtr pidl = IntPtr.Zero;
         uint iAttribute;
 
         // Convert the folder name to the PIDL and get it's icon
-        Win32.SHParseDisplayName(fileName, IntPtr.Zero, out pidl, 0, out iAttribute);
+        NativeMethods.SHParseDisplayName(fileName, IntPtr.Zero, out pidl, 0, out iAttribute);
         if (pidl == IntPtr.Zero)
         {
           return null;
         }
-        retVal = Win32.SHGetFileInfo(pidl, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), flags);
+        retVal = NativeMethods.SHGetFileInfo(pidl, 0, ref shinfo, (uint)Marshal.SizeOf(shinfo), flags);
         Marshal.FreeCoTaskMem(pidl);
         if (retVal == IntPtr.Zero)
         {
@@ -115,7 +115,7 @@ namespace MPTagThat.Core.Utils
       }
 
       Icon icon = (Icon)System.Drawing.Icon.FromHandle(shinfo.hIcon).Clone();
-      Win32.DestroyIcon(shinfo.hIcon);
+      NativeMethods.DestroyIcon(shinfo.hIcon);
       return icon;
     }
 

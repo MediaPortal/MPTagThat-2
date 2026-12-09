@@ -60,6 +60,16 @@ namespace MPTagThat.Core.AlbumSearch.AlbumSites
 
     #region Methods
 
+    protected override void Dispose(bool disposing)
+    {
+      if (disposing)
+      {
+        (_lastfmClient as IDisposable)?.Dispose();
+      }
+
+      base.Dispose(disposing);
+    }
+
     protected override void GetAlbumInfoWithTimer()
     {
       _log.Debug("LastFM: Looking up Album on LastFM");
