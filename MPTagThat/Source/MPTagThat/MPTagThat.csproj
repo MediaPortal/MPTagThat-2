@@ -58,7 +58,6 @@
 
   <ItemGroup>
     <Content Include="x64\**\*" />
-    <Content Include="x86\**\*" />
   </ItemGroup>
 
   <PropertyGroup>
