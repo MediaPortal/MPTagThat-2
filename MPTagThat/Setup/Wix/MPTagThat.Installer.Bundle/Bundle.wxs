@@ -9,7 +9,11 @@
           IconSourceFile="$(var.SetupDir)\MPTagThat.ico">
 
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense"
+                                              LicenseUrl=""
+                                              ThemeFile="$(var.BundleDir)\MPTagThatTheme.xml"
+                                              LocalizationFile="$(var.BundleDir)\MPTagThatTheme.wxl"
+                                              LogoFile="$(var.BundleDir)\logo.png" />
     </BootstrapperApplication>
 
     <!-- Sets NetDesktopRuntime10Version to the installed .NET 10 Desktop runtime version, or empty if missing. -->

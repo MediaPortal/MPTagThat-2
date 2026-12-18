@@ -17,6 +17,8 @@
     <Property Id="ARPNOREPAIR" Value="1" />
 
     <WixVariable Id="WixUILicenseRtf" Value="$(var.BaseSourceDir)\Docs\MPTagThat License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.SetupDir)\WixUIBannerBmp.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.SetupDir)\WixUIDialogBmp.bmp" />
     <ui:WixUI Id="WixUI_FeatureTree" />
 
     <Feature Id="MainFeature" Title="MPTagThat" Description="Application files" Level="1">
@@ -40,6 +42,7 @@
     <Feature Id="ExplorerContextFeature" Title="Explorer context menu" Description="Add 'Open folder in MPTagThat2' to the folder context menu" Level="1">
       <ComponentGroupRef Id="ExplorerContextGroup" />
     </Feature>
+
   </Package>
 
   <Fragment>

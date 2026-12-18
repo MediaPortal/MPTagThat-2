@@ -71,11 +71,6 @@ optional features (selected by default):
 
 The MSI UI is displayed on a fresh install (`bal:DisplayInternalUICondition="not WixBundleInstalled"`).
 
-The old NSIS MusicBrainz database download option is not in the installer. MPTagThat already
-has a "Download MusicBrainz Database" command in the application; the installer option was
-redundant. If you want it in the bootstrapper, it needs a custom Burn bootstrapper application
-or an optional `ExePackage`/custom action.
-
 ## Changing icons
 
 - **Setup EXE icon**: `Bundle/@IconSourceFile` in `MPTagThat.Installer.Bundle/Bundle.wxs`
@@ -84,10 +79,27 @@ or an optional `ExePackage`/custom action.
   `MPTagThat.Installer.Package/Package.wxs` and `ARPPRODUCTICON`; shortcuts reference it via
   `Icon="MPTagThatIcon"`.
 - **Application EXE icon**: `<ApplicationIcon>` in `MPTagThat/Source/MPTagThat/MPTagThat.csproj`.
+- **MSI setup wizard graphics**: `WixUIBannerBmp` (493×58 top banner) and `WixUIDialogBmp` (493×312 welcome/completion background), set via `WixVariable` in `Package.wxs`. The current files are `Setup/WixUIBannerBmp.bmp` and `Setup/WixUIDialogBmp.bmp`.
 
 Point these at a new `.ico` (multi-resolution recommended) or replace the existing
 `MPTagThat/Setup/MPTagThat.ico`. If Windows keeps showing the old icon, change the icon file
 name or clear the Windows icon cache.
+
+## Customizing the bootstrapper UI
+
+The first dialog (the `Install` page) is defined by the custom WixStdBA theme:
+
+- `MPTagThat.Installer.Bundle/MPTagThatTheme.xml` — window layout and page controls. The
+  `Install` page labels use `#(loc.InstallHeader)`, `#(loc.InstallMessage)` and
+  `#(loc.InstallInfo)`.
+- `MPTagThat.Installer.Bundle/MPTagThatTheme.wxl` — the localized text for those labels.
+- `MPTagThat.Installer.Bundle/logo.png` — the 64×64 logo shown next to the title (wired via
+  `LogoFile` in `Bundle.wxs`).
+
+These are passed to `bal:WixStandardBootstrapperApplication` through `ThemeFile`,
+`LocalizationFile` and `LogoFile`. The `Theme` attribute remains required
+(`hyperlinkLicense`) and `LicenseUrl=""` is required by the WiX schema, but the custom theme
+does not show a license link/checkbox.
 
 ## Notes
 
@@ -99,6 +111,6 @@ name or clear the Windows icon cache.
 - The bundle embeds the .NET Desktop Runtime installer, so the resulting setup is ~100 MB.
   If you prefer a smaller bundle, change the `ExePackage` to use `DownloadUrl`/`Compressed="no"`
   instead of embedding it.
-- The optional MusicBrainz database download from the old NSIS script is not included in this
-  bundle yet.
+- The installer does not download the MusicBrainz database. Use the
+  "Download MusicBrainz Database" command inside MPTagThat instead.
 - Build the app in **Release** before packaging; a Debug distribution would include `.pdb` files.
