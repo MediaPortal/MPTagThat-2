@@ -751,6 +751,66 @@
       </syncfusion:RibbonTab>
 
 
+      <syncfusion:RibbonTab x:Name="TabPlayer" Caption="{lex:Loc ribbon_PlayerTab}" IsChecked="False">
+        <syncfusion:RibbonBar Header="">
+          <syncfusion:RibbonButton x:Name="ButtonPlayerOpenFiles" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerOpenFiles}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerOpenFiles_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerOpenFiles_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerNowPlaying" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerNowPlaying}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerNowPlaying_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerNowPlaying_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerLoadPlaylist" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerLoadPlaylist}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerLoadPlaylist_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerLoadPlaylist_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerSavePlaylist" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerSavePlaylist}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerSavePlaylist_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerSavePlaylist_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerClearPlaylist" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerClearPlaylist}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerClearPlaylist_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerClearPlaylist_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerPrevious" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerPrevious}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerPrevious_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerPrevious_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerPlayPause" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerPlayPause}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerPlayPause_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerPlayPause_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerStop" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerStop}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerStop_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerStop_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+          <syncfusion:RibbonButton x:Name="ButtonPlayerNext" SizeForm="Large"
+                                   Label="{lex:Loc ribbon_PlayerNext}"
+                                   LargeIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerNext_32x.png"
+                                   SmallIcon="pack://application:,,,/MPTagThat.Ribbon;component/Resources/Images/ribbon_PlayerNext_16x.png"
+                                   Command="{Binding ExecuteRibbonCommand}"
+                                   CommandParameter="{Binding Name ,RelativeSource={RelativeSource Self}}" />
+        </syncfusion:RibbonBar>
+      </syncfusion:RibbonTab>
+
+
       <syncfusion:Ribbon.ContextTabGroups>
         <syncfusion:ContextTabGroup x:Name="TagCheckerContextTabGroup" IsGroupVisible="{Binding TagCheckerToolsVisible, Mode=TwoWay}" 
                                         BackColor="Green" 

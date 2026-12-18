@@ -25,6 +25,7 @@ using MPTagThat.Core.Events;
 using MPTagThat.Core.Services.Logging;
 using MPTagThat.Core.Services.Settings;
 using MPTagThat.Core.Services.Settings.Setting;
+using MPTagThat.Player.Views;
 using MPTagThat.Rip.Views;
 using MPTagThat.SongGrid.Views;
 using MPTagThat.TagChecker.Views;
@@ -484,6 +485,24 @@ namespace MPTagThat.ViewModels
               else
               {
                 detailRegion.Activate(ripView);
+              }
+              break;
+
+            case "TabPlayer":
+              HideStandardLayout();
+              // Load Module and Activate View
+              moduleManager = (ModuleManager)ContainerLocator.Current.Resolve<IModuleManager>();
+              moduleManager.LoadModule("PlayerModule");
+              var playerView = detailRegion.Views.FirstOrDefault(v => v is PlayerView);
+              if (playerView == null)
+              {
+                var view = ContainerLocator.Current.Resolve<PlayerView>();
+                detailRegion.Add(view);
+                detailRegion.Activate(view);
+              }
+              else
+              {
+                detailRegion.Activate(playerView);
               }
               break;
 

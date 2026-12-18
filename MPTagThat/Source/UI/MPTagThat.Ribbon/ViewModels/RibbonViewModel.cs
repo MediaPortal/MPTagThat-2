@@ -1095,6 +1095,21 @@ namespace MPTagThat.Ribbon.ViewModels
     }
 
     public ICommand ExecuteRibbonCommand { get; }
+
+    /// <summary>
+    /// Publishes a command for the Music Player
+    /// </summary>
+    /// <param name="command"></param>
+    private void PublishPlayerCommand(string command)
+    {
+      GenericEvent evt = new GenericEvent
+      {
+        Action = "playercommand"
+      };
+      evt.MessageData.Add("command", command);
+      EventSystem.Publish(evt);
+    }
+
     /// <summary>
     /// A Ribbon Command should be executed
     /// </summary>
@@ -1112,6 +1127,18 @@ namespace MPTagThat.Ribbon.ViewModels
       var eventParameter = "";
       switch (elementName)
       {
+        case "ButtonPlayerOpenFiles":
+        case "ButtonPlayerNowPlaying":
+        case "ButtonPlayerLoadPlaylist":
+        case "ButtonPlayerSavePlaylist":
+        case "ButtonPlayerClearPlaylist":
+        case "ButtonPlayerPrevious":
+        case "ButtonPlayerPlayPause":
+        case "ButtonPlayerStop":
+        case "ButtonPlayerNext":
+          PublishPlayerCommand(elementName);
+          return;
+
         case "ButtonAbout":
           type = Action.ActionType.HELP;
           break;

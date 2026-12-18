@@ -1515,4 +1515,209 @@ Die einzelnen Wertungen können durch Drag &amp; Drop umsortiert werden.</value>
   <data name="settings_Tags_ClearComment" xml:space="preserve">
     <value>Lösche Kommentar Tag beim Sichern</value>
   </data>
+  <data name="ribbon_PlayerTab" xml:space="preserve">
+    <value>Player</value>
+    <comment>Ribbon Player Tab</comment>
+  </data>
+  <data name="ribbon_PlayerOpenFiles" xml:space="preserve">
+    <value>Dateien öffnen</value>
+    <comment>Open music files for the player</comment>
+  </data>
+  <data name="ribbon_PlayerPrevious" xml:space="preserve">
+    <value>Zurück</value>
+    <comment>Play the previous track</comment>
+  </data>
+  <data name="ribbon_PlayerPlayPause" xml:space="preserve">
+    <value>Wiedergabe / Pause</value>
+    <comment>Play or pause the current track</comment>
+  </data>
+  <data name="ribbon_PlayerStop" xml:space="preserve">
+    <value>Stopp</value>
+    <comment>Stop playback</comment>
+  </data>
+  <data name="ribbon_PlayerNext" xml:space="preserve">
+    <value>Weiter</value>
+    <comment>Play the next track</comment>
+  </data>
+  <data name="player_NowPlaying" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="player_Playlist" xml:space="preserve">
+    <value>Wiedergabeliste</value>
+  </data>
+  <data name="player_NoCover" xml:space="preserve">
+    <value>Kein Cover</value>
+  </data>
+  <data name="player_Previous" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="player_Play" xml:space="preserve">
+    <value>Wiedergabe</value>
+  </data>
+  <data name="player_Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="player_Stop" xml:space="preserve">
+    <value>Stopp</value>
+  </data>
+  <data name="player_Next" xml:space="preserve">
+    <value>Weiter</value>
+  </data>
+  <data name="player_Volume" xml:space="preserve">
+    <value>Lautstärke</value>
+  </data>
+  <data name="player_OpenFilesTitle" xml:space="preserve">
+    <value>Musikdateien öffnen</value>
+  </data>
+  <data name="player_FileFilter" xml:space="preserve">
+    <value>Audiodateien|*.mp3;*.flac;*.m4a;*.aac;*.ogg;*.opus;*.wma;*.wav;*.ape;*.mpc;*.wv;*.aiff;*.aif;*.mka|Alle Dateien|*.*</value>
+  </data>
+  <data name="player_Loaded" xml:space="preserve">
+    <value>{0} Titel geladen</value>
+  </data>
+  <data name="player_NoSongsLoaded" xml:space="preserve">
+    <value>Keine abspielbaren Dateien gefunden.</value>
+  </data>
+  <data name="player_NoDatabase" xml:space="preserve">
+    <value>Keine Datenbank ausgewählt.</value>
+  </data>
+  <data name="player_Error" xml:space="preserve">
+    <value>Fehler: {0}</value>
+  </data>
+  <data name="player_FileNotFound" xml:space="preserve">
+    <value>Datei nicht gefunden: {0}</value>
+  </data>
+  <data name="player_PlaybackError" xml:space="preserve">
+    <value>Wiedergabefehler: {0}</value>
+  </data>
+  <data name="ribbon_PlayerClearPlaylist" xml:space="preserve">
+    <value>Wiedergabeliste leeren</value>
+    <comment>Remove all tracks from the player playlist</comment>
+  </data>
+  <data name="player_ClearPlaylist" xml:space="preserve">
+    <value>Wiedergabeliste leeren</value>
+  </data>
+  <data name="player_Search" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="player_SearchHint" xml:space="preserve">
+    <value>Suche nach Künstler, Albumkünstler, Album, Titel, Genre</value>
+  </data>
+  <data name="player_SearchResults" xml:space="preserve">
+    <value>Suchergebnisse</value>
+  </data>
+  <data name="player_AddToPlaylist" xml:space="preserve">
+    <value>Zur Wiedergabeliste hinzufügen</value>
+  </data>
+  <data name="player_Searching" xml:space="preserve">
+    <value>Suche...</value>
+  </data>
+  <data name="player_NoSearchResults" xml:space="preserve">
+    <value>Keine passenden Titel gefunden.</value>
+  </data>
+  <data name="player_SearchResultsCount" xml:space="preserve">
+    <value>{0} passende Titel gefunden</value>
+  </data>
+  <data name="player_AddedToPlaylist" xml:space="preserve">
+    <value>{0} Titel zur Wiedergabeliste hinzugefügt</value>
+  </data>
+  <data name="player_ToggleSearchResults" xml:space="preserve">
+    <value>Suchergebnisse ein-/ausblenden</value>
+  </data>
+  <data name="ribbon_PlayerLoadPlaylist" xml:space="preserve">
+    <value>Wiedergabeliste laden</value>
+  </data>
+  <data name="ribbon_PlayerSavePlaylist" xml:space="preserve">
+    <value>Wiedergabeliste speichern</value>
+  </data>
+  <data name="player_LoadPlaylist" xml:space="preserve">
+    <value>Wiedergabeliste laden</value>
+  </data>
+  <data name="player_SavePlaylist" xml:space="preserve">
+    <value>Wiedergabeliste speichern</value>
+  </data>
+  <data name="player_LoadPlaylistTitle" xml:space="preserve">
+    <value>Wiedergabeliste laden</value>
+  </data>
+  <data name="player_SavePlaylistTitle" xml:space="preserve">
+    <value>Wiedergabeliste speichern</value>
+  </data>
+  <data name="player_PlaylistFilter" xml:space="preserve">
+    <value>M3U-Wiedergabeliste (*.m3u;*.m3u8)|*.m3u;*.m3u8|Alle Dateien (*.*)|*.*</value>
+  </data>
+  <data name="player_PlaylistSaved" xml:space="preserve">
+    <value>Wiedergabeliste gespeichert: {0}</value>
+  </data>
+  <data name="player_PlaylistLoaded" xml:space="preserve">
+    <value>Wiedergabeliste geladen: {0} Titel</value>
+  </data>
+  <data name="player_PlaylistEmpty" xml:space="preserve">
+    <value>Wiedergabeliste ist leer.</value>
+  </data>
+  <data name="ribbon_PlayerNowPlaying" xml:space="preserve">
+    <value>Aktuell</value>
+  </data>
+  <data name="player_ShowNowPlaying" xml:space="preserve">
+    <value>Aktuell anzeigen</value>
+  </data>
+  <data name="player_BackToPlaylist" xml:space="preserve">
+    <value>Zurück zur Wiedergabeliste</value>
+  </data>
+  <data name="player_Lyrics" xml:space="preserve">
+    <value>Liedtext</value>
+  </data>
+  <data name="player_ArtistInfo" xml:space="preserve">
+    <value>Künstlerinfos</value>
+  </data>
+  <data name="player_GetLyrics" xml:space="preserve">
+    <value>Liedtext holen</value>
+  </data>
+  <data name="player_GetArtistInfo" xml:space="preserve">
+    <value>Künstlerinfos holen</value>
+  </data>
+  <data name="player_NoTrack" xml:space="preserve">
+    <value>Kein Titel ausgewählt.</value>
+  </data>
+  <data name="player_ArtistMissing" xml:space="preserve">
+    <value>Künstler fehlt.</value>
+  </data>
+  <data name="player_LyricsNeedArtistTitle" xml:space="preserve">
+    <value>Künstler oder Titel fehlt.</value>
+  </data>
+  <data name="player_LyricsFound" xml:space="preserve">
+    <value>Liedtext gefunden.</value>
+  </data>
+  <data name="player_LyricsNotFound" xml:space="preserve">
+    <value>Kein Liedtext gefunden.</value>
+  </data>
+  <data name="player_ArtistInfoFetching" xml:space="preserve">
+    <value>Lade Künstlerinfos...</value>
+  </data>
+  <data name="player_ArtistInfoLoaded" xml:space="preserve">
+    <value>Künstlerinfos geladen.</value>
+  </data>
+  <data name="player_ArtistInfoNotFound" xml:space="preserve">
+    <value>Keine Künstlerinfos gefunden.</value>
+  </data>
+  <data name="player_ArtistInfoTags" xml:space="preserve">
+    <value>Tags</value>
+  </data>
+  <data name="player_ArtistInfoType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="player_ArtistInfoArea" xml:space="preserve">
+    <value>Herkunft</value>
+  </data>
+  <data name="player_ArtistInfoYears" xml:space="preserve">
+    <value>Jahre</value>
+  </data>
+  <data name="player_ArtistInfoOfficial" xml:space="preserve">
+    <value>Offizielle Website</value>
+  </data>
+  <data name="player_ArtistInfoWikipedia" xml:space="preserve">
+    <value>Wikipedia</value>
+  </data>
+  <data name="player_ArtistInfoMusicBrainz" xml:space="preserve">
+    <value>MusicBrainz</value>
+  </data>
 </root>

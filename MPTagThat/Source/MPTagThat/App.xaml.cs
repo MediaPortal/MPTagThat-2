@@ -158,6 +158,14 @@ namespace MPTagThat
         ModuleType = ripModuleCType.AssemblyQualifiedName,
         InitializationMode = InitializationMode.OnDemand
       });
+
+      Type playerModuleCType = typeof(MPTagThat.Player.PlayerModule);
+      moduleCatalog.AddModule(new ModuleInfo()
+      {
+        ModuleName = playerModuleCType.Name,
+        ModuleType = playerModuleCType.AssemblyQualifiedName,
+        InitializationMode = InitializationMode.OnDemand
+      });
     }
 
     /// <summary>

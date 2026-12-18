@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MPTagThat", "MPTagThat\MPTagThat.csproj", "{A9C5C373-1662-4E1E-BF04-B1007D815D42}"
 EndProject
@@ -26,6 +26,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MPTagThat.Rip", "UI\MPTagThat.Rip\MPTagThat.Rip.csproj", "{509CD006-36C1-4E36-AF17-CFF7DFFC99B9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MPTagThat.TagChecker", "UI\MPTagThat.TagChecker\MPTagThat.TagChecker.csproj", "{F43A8943-94E6-44D5-AACF-C8DF46C3D168}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MPTagThat.Player", "UI\MPTagThat.Player\MPTagThat.Player.csproj", "{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -169,6 +171,18 @@ Global
 		{F43A8943-94E6-44D5-AACF-C8DF46C3D168}.Release|x64.Build.0 = Release|Any CPU
 		{F43A8943-94E6-44D5-AACF-C8DF46C3D168}.Release|x86.ActiveCfg = Release|Any CPU
 		{F43A8943-94E6-44D5-AACF-C8DF46C3D168}.Release|x86.Build.0 = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|x64.Build.0 = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Debug|x86.Build.0 = Debug|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|x64.ActiveCfg = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|x64.Build.0 = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|x86.ActiveCfg = Release|Any CPU
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -183,6 +197,7 @@ Global
 		{19E4D13B-3741-469D-9635-AE1176EE6A0E} = {DB7C3A80-665F-4B4F-A3EA-36D539C37912}
 		{509CD006-36C1-4E36-AF17-CFF7DFFC99B9} = {DB7C3A80-665F-4B4F-A3EA-36D539C37912}
 		{F43A8943-94E6-44D5-AACF-C8DF46C3D168} = {DB7C3A80-665F-4B4F-A3EA-36D539C37912}
+		{6B1C6F7A-4B7E-44D6-9F5E-2A0F7D5C8A31} = {DB7C3A80-665F-4B4F-A3EA-36D539C37912}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A885E3F7-B2DD-4902-B3C3-41326E432708}

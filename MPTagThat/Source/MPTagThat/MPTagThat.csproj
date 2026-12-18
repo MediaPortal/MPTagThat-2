@@ -20,6 +20,7 @@
     <ProjectReference Include="..\UI\MPTagThat.Converter\MPTagThat.Converter.csproj" />
     <ProjectReference Include="..\UI\MPTagThat.Dialogs\MPTagThat.Dialogs.csproj" />
     <ProjectReference Include="..\UI\MPTagThat.MiscFiles\MPTagThat.MiscFiles.csproj" />
+    <ProjectReference Include="..\UI\MPTagThat.Player\MPTagThat.Player.csproj" />
     <ProjectReference Include="..\UI\MPTagThat.Ribbon\MPTagThat.Ribbon.csproj" />
     <ProjectReference Include="..\UI\MPTagThat.Rip\MPTagThat.Rip.csproj" />
     <ProjectReference Include="..\UI\MPTagThat.SongGrid\MPTagThat.SongGrid.csproj" />
